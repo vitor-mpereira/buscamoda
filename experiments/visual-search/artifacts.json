@@ -1,0 +1,63 @@
+{
+  "dataset": {
+    "repo": "zalandoresearch/fashion-mnist",
+    "revision": "b2617bb6d3ffa2e429640350f613e3291e10b141",
+    "license": "MIT",
+    "files": [
+      {
+        "file": "train-images-idx3-ubyte.gz",
+        "bytes": 26421880,
+        "sha256": "3aede38d61863908ad78613f6a32ed271626dd12800ba2636569512369268a84"
+      },
+      {
+        "file": "train-labels-idx1-ubyte.gz",
+        "bytes": 29515,
+        "sha256": "a04f17134ac03560a47e3764e11b92fc97de4d1bfaf8ba1a3aa29af54cc90845"
+      },
+      {
+        "file": "t10k-images-idx3-ubyte.gz",
+        "bytes": 4422102,
+        "sha256": "346e55b948d973a97e58d2351dde16a484bd415d4595297633bb08f03db6a073"
+      },
+      {
+        "file": "t10k-labels-idx1-ubyte.gz",
+        "bytes": 5148,
+        "sha256": "67da17c76eaffca5446c3361aaab5c3cd6d1c2608764d35dfb1850b086bf8dd5"
+      }
+    ]
+  },
+  "models": {
+    "clip": {
+      "repo": "Xenova/clip-vit-base-patch32",
+      "revision": "6b7c523703ae26e39be4b03774966f8571c7f523",
+      "license": "MIT",
+      "graph": "onnx/vision_model_int8.onnx",
+      "output": "image_embeds",
+      "dimensions": 512,
+      "resize": "bicubic",
+      "mean": [0.48145466, 0.4578275, 0.40821073],
+      "std": [0.26862954, 0.26130258, 0.27577711],
+      "artifact": {
+        "file": "clip-int8.onnx",
+        "bytes": 88648877,
+        "sha256": "0ab0c1b3ace708e539633af1744d5a95247fe4e14d3e08ff197ef82a6cb9bd93"
+      }
+    },
+    "siglip2": {
+      "repo": "onnx-community/siglip2-base-patch16-224-ONNX",
+      "revision": "dedd1e35000301332db9d8d769b3c0f9d5af72ad",
+      "license": "Apache-2.0",
+      "graph": "onnx/vision_model_int8.onnx",
+      "output": "pooler_output",
+      "dimensions": 768,
+      "resize": "bilinear",
+      "mean": [0.5, 0.5, 0.5],
+      "std": [0.5, 0.5, 0.5],
+      "artifact": {
+        "file": "siglip2-int8.onnx",
+        "bytes": 94553333,
+        "sha256": "0dd31785a2713f1113ef2272472165c69d580473dae38d7b47568ac587795e70"
+      }
+    }
+  }
+}

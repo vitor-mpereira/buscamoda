@@ -14,6 +14,7 @@ O ambiente local reúne Nginx, PHP 8.4 FPM, Laravel 13, PostgreSQL 17 com pgvect
 - [ADR 0001 — Arquitetura e ambiente](docs/adr/0001-arquitetura.md)
 - [Entrevistas com lojistas](docs/validation/interviews.md)
 - [Teste manual de busca por foto](docs/validation/manual-search.md)
+- [Experimento de modelos para busca por foto](docs/benchmarks/ep04-02-busca-visual.md)
 - [Participação dos fornecedores](docs/validation/suppliers.md)
 
 ## Desenvolvimento local
