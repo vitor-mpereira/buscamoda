@@ -3,6 +3,7 @@
 use App\Modules\Catalog\Console\ExpireOffers;
 use App\Modules\Catalog\Console\PurgeOfferMedia;
 use App\Modules\Identity\Console\CreateAdministrator;
+use App\Modules\Search\Console\PurgeVisualSearches;
 use App\Modules\Search\Console\QueueImageIndexing;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withCommands([CreateAdministrator::class, ExpireOffers::class, PurgeOfferMedia::class, QueueImageIndexing::class])
+    ->withCommands([CreateAdministrator::class, ExpireOffers::class, PurgeOfferMedia::class, QueueImageIndexing::class, PurgeVisualSearches::class])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [InertiaMiddleware::class]);
         $middleware->redirectGuestsTo(fn () => route('admin.login'));

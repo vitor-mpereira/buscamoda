@@ -4,10 +4,16 @@ use App\Modules\Catalog\Http\OfferController;
 use App\Modules\Catalog\Http\OfferImageController;
 use App\Modules\Catalog\Import\Http\CatalogImportController;
 use App\Modules\Identity\Http\AdminSessionController;
+use App\Modules\Search\Http\VisualSearchController;
 use App\Modules\Supplier\Http\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Foundation', ['appName' => config('app.name')]);
+
+Route::post('api/v1/search/image', [VisualSearchController::class, 'store'])
+    ->middleware('throttle:visual-search-upload')->block()->name('api.search.visual.store');
+Route::get('api/v1/search/{id}', [VisualSearchController::class, 'show'])
+    ->whereUuid('id')->middleware('throttle:catalog-search')->name('api.search.visual.show');
 
 $offerRoutes = static function (bool $api): void {
     Route::resource('offers', OfferController::class)->except($api ? ['create', 'edit'] : 'edit');

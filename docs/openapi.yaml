@@ -69,6 +69,63 @@ paths:
           description: Limite de requisições de busca atingido
           headers:
             Retry-After: { schema: { type: integer } }
+  /search/image:
+    post:
+      summary: Iniciar uma busca privada por imagem
+      description: Permite visitantes anônimos. Envie o cookie da mesma sessão e o cabeçalho X-XSRF-TOKEN do Laravel. JPEG, PNG e WebP são aceitos até 8 MiB e 20 megapixels.
+      parameters:
+        - { name: X-XSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image: { type: string, format: binary }
+      responses:
+        '202':
+          description: Recibo da busca com endereço para consultar status
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VisualSearchResponse' }
+        '419': { description: Token CSRF ausente ou inválido }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { description: Limite de uploads ou consultas simultâneas atingido }
+  /search/{id}:
+    get:
+      summary: Consultar status e ofertas de uma busca visual da sessão atual
+      description: A busca usa a distância cosseno da foto elegível mais próxima de cada oferta. O campo offers e a paginação aparecem somente quando a busca está concluída.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: 'category[]', in: query, schema: { type: array, maxItems: 20, items: { type: string } } }
+        - { name: 'state[]', in: query, schema: { type: array, maxItems: 20, items: { type: string } } }
+        - { name: 'city[]', in: query, schema: { type: array, maxItems: 20, items: { type: string } } }
+        - { name: 'neighborhood[]', in: query, schema: { type: array, maxItems: 20, items: { type: string } } }
+        - { name: price_min_cents, in: query, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+        - { name: price_max_cents, in: query, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+        - { name: max_min_order_qty, in: query, schema: { type: integer, minimum: 1, maximum: 2147483647 } }
+        - { name: availability, in: query, schema: { enum: [available, unavailable, unknown] } }
+        - { name: sort, in: query, schema: { enum: [relevance], default: relevance } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 10000, default: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 48, default: 24 } }
+      responses:
+        '200':
+          description: Estado atual da busca e ofertas paginadas quando disponíveis
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VisualSearchResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '410':
+          description: Busca da sessão atual expirada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VisualSearchResponse' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { description: Limite de consultas de status atingido }
   /catalog/offers/{offer}/images/{image}:
     get:
       security: []
@@ -454,7 +511,7 @@ components:
       type: apiKey
       in: cookie
       name: buscamoda-atacado-session
-      description: Cookie de sessão emitido no login administrativo. Respeita o nome configurado no Laravel.
+      description: Cookie de sessão do Laravel. A busca visual aceita sessão anônima. As rotas administrativas exigem login.
   parameters:
     CsrfToken:
       name: X-CSRF-TOKEN
@@ -535,6 +592,35 @@ components:
     InvalidCsrf: { description: Token CSRF ausente ou inválido }
     Invalid: { description: Dados enviados ou transição de autorização inválidos }
   schemas:
+    VisualSearchResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id, status, expires_at]
+          properties:
+            id: { type: string, format: uuid }
+            status: { enum: [pending, processing, completed, failed, expired] }
+            expires_at: { type: string, format: date-time }
+            offers:
+              type: array
+              items: { $ref: '#/components/schemas/SearchOffer' }
+        meta:
+          type: object
+          required: [page, per_page, total, last_page]
+          properties:
+            page: { type: integer }
+            per_page: { type: integer }
+            total: { type: integer }
+            last_page: { type: integer }
+        links:
+          type: object
+          properties:
+            first: { type: string }
+            last: { type: string }
+            next: { type: [string, 'null'] }
+            prev: { type: [string, 'null'] }
     SearchOffer:
       type: object
       required: [id, slug, title, unit_price_cents, currency, min_order_qty, availability, images, category, supplier]
