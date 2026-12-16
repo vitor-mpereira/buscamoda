@@ -64,4 +64,17 @@ defineProps<{
 .category-nav a:focus-visible {
   outline-offset: -3px;
 }
+
+@media (max-width: 1023px) {
+  .category-nav__items {
+    padding-block-end: var(--space-1);
+    scrollbar-width: thin;
+  }
+}
+
+@media (min-width: 1280px) {
+  .category-nav__items {
+    font-size: 1.125rem;
+  }
+}
 </style>

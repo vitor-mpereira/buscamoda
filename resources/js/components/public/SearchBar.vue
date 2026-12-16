@@ -5,7 +5,7 @@
         type="search"
         aria-label="Buscar peças, modelos ou fornecedores"
         aria-describedby="catalog-search-status"
-        placeholder="Buscar peças, modelos ou fornecedores"
+        placeholder="Buscar no catálogo"
         disabled
       >
       <button type="button" aria-label="Pesquisar por foto" aria-describedby="catalog-search-status" disabled>
