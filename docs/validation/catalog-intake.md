@@ -32,6 +32,17 @@ REG-001,Regata areia,blusas,"Alça larga, corte reto",Areia,Algodão,P ao G,3490
 
 ## Conferência pela equipe
 
+### Importação no BuscaModa
+
+O painel recebe arquivos de até 2 MB e 200 ofertas por lote. O fornecedor precisa estar ativo e com autorização vigente. Linhas inválidas ficam separadas no relatório. Um cabeçalho incorreto, a codificação inválida ou aspas que impedem localizar os registros rejeitam o arquivo inteiro.
+
+- O SKU é comparado como texto, com distinção entre maiúsculas e minúsculas e preservação dos zeros iniciais. SKUs repetidos no mesmo lote são rejeitados.
+- Para criar ofertas sem SKU, o administrador confirma que são novas no envio. Cada oferta aceita recebe um código estável com prefixo `~BM-`, reservado ao BuscaModa. Copie o código do relatório para `external_sku` em envios futuros. O conteúdo do lote identifica reenvios idênticos. Preço, foto e posição da linha não identificam uma oferta.
+- Ao preparar um CSV para o painel, deixe `image_reference` vazio para ofertas novas. Depois de enviar a foto na tela da oferta, use a referência exibida no painel, como `foto:123`, se precisar informá-la em uma atualização. O importador confere se a foto está autorizada e já pertence àquela oferta. Ele não baixa arquivos de listas de nomes ou endereços externos.
+- Reprocessar um lote reaplica somente as linhas rejeitadas, quando uma dependência como a categoria já foi corrigida. Para corrigir o próprio CSV, envie outro arquivo. Ao incluir linhas aceitas do lote anterior, preserve seus SKUs ou códigos internos.
+- Cada linha válida descreve os dados completos da oferta. Campos opcionais vazios são gravados como ausentes. Se a intenção for manter um preço, mínimo ou atributo já cadastrado, inclua o valor na linha.
+- Cada arquivo pode representar parte do catálogo. Uma oferta ausente do arquivo conserva seu estado e deve ser pausada ou arquivada explicitamente quando necessário.
+
 - Valide a autorização, a origem das fotos e a versão do lote antes do uso. A URL serve para rastrear a origem. Não baixe imagens automaticamente.
 - Confira cabeçalho, categoria, título, datas, números, disponibilidade, fotos e códigos repetidos por fornecedor. Registre linha, campo, motivo e correção solicitada. Separe linhas com pendências e devolva o relatório em canal privado.
 - Sem SKU, atribua um código interno persistente e mantenha o vínculo privado com a referência acordada com o fornecedor. Se não for possível reconhecer a oferta em um reenvio, peça confirmação antes de atualizar ou duplicar. Não use a posição da linha, o preço ou a foto como identificador.

@@ -34,7 +34,7 @@ class OfferImageController
     {
         Gate::authorize('view', $offer);
         $at = now();
-        abort_unless($image->authorized_at?->lte($at) && $this->publication->supplierAllowsMedia($offer->supplier, $at), 404);
+        abort_unless($image->authorized_at?->lte($at) && $this->publication->supplierIsAuthorized($offer->supplier, $at), 404);
         $disk = Storage::disk('local');
         abort_unless($disk->exists($image->object_key), 404);
 

@@ -79,6 +79,12 @@ docker compose exec -T app php artisan catalog:expire-offers
 docker compose exec -T app php artisan catalog:purge-media
 ```
 
+Em **Importações**, baixe o modelo, escolha um fornecedor ativo com autorização vigente e envie um CSV UTF-8 de até 2 MB e 200 ofertas. O relatório identifica as linhas rejeitadas e pode ser baixado em CSV. O processamento preserva os registros aceitos ao reprocessar pendências do mesmo lote. Novas ofertas entram como rascunhos. Uma alteração em oferta publicada a pausa até nova confirmação, como na edição manual.
+
+Use o SKU do fornecedor para atualizar uma oferta. Para confirmar a criação de novas ofertas sem SKU, marque a opção no formulário e guarde os códigos `~BM-…` no relatório. Use esse código na coluna `external_sku` nas próximas planilhas. Um reenvio com os mesmos bytes, fornecedor e opção de criação retorna o mesmo lote.
+
+Nas primeiras importações, deixe `image_reference` vazio e envie as fotos depois pela tela de oferta. Em atualizações, `foto:ID` pode indicar uma foto já autorizada e vinculada àquela oferta. O CSV original fica privado e serve ao reprocessamento. Consulte o [guia do catálogo](docs/validation/catalog-intake.md) para ver o formato.
+
 ### Verificações
 
 ```powershell

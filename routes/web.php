@@ -2,6 +2,7 @@
 
 use App\Modules\Catalog\Http\OfferController;
 use App\Modules\Catalog\Http\OfferImageController;
+use App\Modules\Catalog\Import\Http\CatalogImportController;
 use App\Modules\Identity\Http\AdminSessionController;
 use App\Modules\Supplier\Http\SupplierController;
 use Illuminate\Support\Facades\Route;
@@ -20,21 +21,32 @@ $offerRoutes = static function (bool $api): void {
     });
 };
 
-Route::prefix('admin')->name('admin.')->middleware('cache.headers:private;no_store')->group(function () use ($offerRoutes): void {
+$importRoutes = static function (): void {
+    Route::get('imports', [CatalogImportController::class, 'index'])->name('imports.index');
+    Route::post('imports', [CatalogImportController::class, 'store'])->name('imports.store');
+    Route::get('imports/{catalogImport}', [CatalogImportController::class, 'show'])->name('imports.show');
+    Route::post('imports/{catalogImport}/retry', [CatalogImportController::class, 'retry'])->name('imports.retry');
+    Route::get('imports/{catalogImport}/report', [CatalogImportController::class, 'report'])->name('imports.report');
+};
+
+Route::prefix('admin')->name('admin.')->middleware('cache.headers:private;no_store')->group(function () use ($offerRoutes, $importRoutes): void {
     Route::get('login', [AdminSessionController::class, 'create'])->middleware('guest')->name('login');
     Route::post('login', [AdminSessionController::class, 'store'])->middleware(['guest', 'throttle:admin-login'])->name('login.store');
     Route::post('logout', [AdminSessionController::class, 'destroy'])->middleware('auth')->name('logout');
 
-    Route::middleware(['auth', 'can:access-admin'])->group(function () use ($offerRoutes): void {
+    Route::middleware(['auth', 'can:access-admin'])->group(function () use ($offerRoutes, $importRoutes): void {
         Route::redirect('/', '/admin/suppliers');
         Route::resource('suppliers', SupplierController::class)->except('edit');
         Route::patch('suppliers/{supplier}/authorization', [SupplierController::class, 'authorization'])->name('suppliers.authorization');
         $offerRoutes(false);
+        Route::get('imports/modelo', [CatalogImportController::class, 'template'])->name('imports.template');
+        $importRoutes();
     });
 });
 
-Route::prefix('api/v1/admin')->name('api.admin.')->middleware(['auth', 'can:access-admin', 'cache.headers:private;no_store'])->group(function () use ($offerRoutes): void {
+Route::prefix('api/v1/admin')->name('api.admin.')->middleware(['auth', 'can:access-admin', 'cache.headers:private;no_store'])->group(function () use ($offerRoutes, $importRoutes): void {
     Route::apiResource('suppliers', SupplierController::class);
     Route::patch('suppliers/{supplier}/authorization', [SupplierController::class, 'authorization'])->name('suppliers.authorization');
     $offerRoutes(true);
+    $importRoutes();
 });

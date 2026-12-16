@@ -122,6 +122,7 @@
             @endif
             @forelse ($offer->images as $image)
                 <div class="separate fields">
+                    <p>Referência da foto no CSV <code>foto:{{ $image->id }}</code></p>
                     @if ($previewMedia && $image->authorized_at)
                         <img class="photo-preview" src="{{ route('admin.offers.images.show', [$offer, $image]) }}" alt="Foto da oferta {{ $offer->title }}" loading="lazy">
                     @else

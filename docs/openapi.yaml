@@ -126,6 +126,84 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '419': { $ref: '#/components/responses/InvalidCsrf' }
         '422': { $ref: '#/components/responses/Invalid' }
+  /admin/imports:
+    get:
+      summary: Listar importações de catálogo
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Página com até 20 importações
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/CatalogImport' }
+                  links: { type: object }
+                  meta: { type: object }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      summary: Processar CSV de um fornecedor autorizado
+      description: Um arquivo idêntico para o mesmo fornecedor e a mesma opção de criação retorna o lote existente. As linhas aceitas permanecem registradas mesmo se outras forem rejeitadas.
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [supplier_id, csv]
+              properties:
+                supplier_id: { type: integer, minimum: 1 }
+                csv: { type: string, format: binary, description: CSV UTF-8 de até 2 MB e 200 ofertas. }
+                allow_unkeyed: { enum: ['0', '1'], default: '0', description: Confirma que linhas sem SKU devem criar novas ofertas. }
+      responses:
+        '200': { $ref: '#/components/responses/CatalogImport' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '419': { $ref: '#/components/responses/InvalidCsrf' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /admin/imports/{catalogImport}:
+    parameters:
+      - $ref: '#/components/parameters/CatalogImportId'
+    get:
+      summary: Consultar lote e resultado por linha
+      responses:
+        '200': { $ref: '#/components/responses/CatalogImport' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/imports/{catalogImport}/retry:
+    parameters:
+      - $ref: '#/components/parameters/CatalogImportId'
+      - $ref: '#/components/parameters/CsrfToken'
+    post:
+      summary: Reprocessar pendências do CSV original
+      responses:
+        '200': { $ref: '#/components/responses/CatalogImport' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '419': { $ref: '#/components/responses/InvalidCsrf' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /admin/imports/{catalogImport}/report:
+    parameters:
+      - $ref: '#/components/parameters/CatalogImportId'
+    get:
+      summary: Baixar relatório por linha sem os dados originais do CSV
+      responses:
+        '200':
+          description: Relatório de resultados e inconsistências
+          content:
+            text/csv: {}
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /admin/offers:
     get:
       summary: Listar ofertas na administração
@@ -318,6 +396,11 @@ components:
       in: path
       required: true
       schema: { type: integer, minimum: 1 }
+    CatalogImportId:
+      name: catalogImport
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
   requestBodies:
     OfferImage:
       required: true
@@ -335,6 +418,15 @@ components:
               authorized: { const: '1', description: Confirmação da autorização de uso da foto. }
               sort_order: { type: integer, minimum: 0 }
   responses:
+    CatalogImport:
+      description: Estado do lote de catálogo
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: '#/components/schemas/CatalogImport' }
     Offer:
       description: Dados administrativos da oferta
       content:
@@ -368,6 +460,40 @@ components:
     InvalidCsrf: { description: Token CSRF ausente ou inválido }
     Invalid: { description: Dados enviados ou transição de autorização inválidos }
   schemas:
+    CatalogImport:
+      type: object
+      required: [id, supplier_id, status, totals, attempts, report_url]
+      properties:
+        id: { type: integer, minimum: 1 }
+        supplier_id: { type: integer, minimum: 1 }
+        status: { enum: [pending, processing, completed, partial, failed] }
+        attempts: { type: integer, minimum: 0 }
+        allow_unkeyed: { type: boolean }
+        totals:
+          type: object
+          additionalProperties: { type: integer, minimum: 0 }
+        report_url: { type: string, format: uri }
+        started_at: { type: [string, 'null'], format: date-time }
+        completed_at: { type: [string, 'null'], format: date-time }
+        batch_error:
+          type: [object, 'null']
+          properties:
+            line: { type: integer }
+            message: { type: string }
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              line: { type: integer }
+              outcome: { enum: [created, updated, unchanged, rejected] }
+              offer_id: { type: [integer, 'null'] }
+              import_code: { type: [string, 'null'] }
+              errors:
+                type: [object, array]
+                additionalProperties:
+                  type: array
+                  items: { type: string }
     OfferInput:
       type: object
       properties:

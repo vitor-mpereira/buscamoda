@@ -4,6 +4,7 @@ return [
     'after' => 'O campo :attribute deve conter uma data posterior à de hoje.',
     'accepted' => 'Confirme o campo :attribute.',
     'before_or_equal' => 'O campo :attribute deve conter uma data igual ou anterior à atual.',
+    'boolean' => 'Confirme ou desmarque a opção :attribute.',
     'date' => 'Informe uma data válida para :attribute.',
     'date_format' => 'O campo :attribute deve conter uma data válida.',
     'email' => 'Informe um e-mail válido.',
@@ -52,5 +53,9 @@ return [
         'authorized' => 'autorização da foto',
         'sort_order' => 'ordem da foto',
         'confirmed' => 'confirmação das condições',
+        'category_slug' => 'identificador da categoria',
+        'image_reference' => 'referência da foto',
+        'csv' => 'arquivo CSV',
+        'allow_unkeyed' => 'criação de ofertas sem SKU',
     ],
 ];

@@ -62,7 +62,7 @@ class OfferController
             'offer' => $offer,
             'categories' => $this->categories(),
             'visible' => $visible,
-            'previewMedia' => $this->publication->supplierAllowsMedia($offer->supplier, $now),
+            'previewMedia' => $this->publication->supplierIsAuthorized($offer->supplier, $now),
         ]);
     }
 
