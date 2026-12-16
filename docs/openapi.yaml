@@ -126,6 +126,175 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '419': { $ref: '#/components/responses/InvalidCsrf' }
         '422': { $ref: '#/components/responses/Invalid' }
+  /admin/offers:
+    get:
+      summary: Listar ofertas na administração
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Página com até 20 ofertas
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, links, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Offer' }
+                  links: { type: object }
+                  meta: { type: object }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    post:
+      summary: Criar uma oferta em rascunho
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/OfferInput'
+                - required: [supplier_id, category_id, title, slug]
+                  properties:
+                    supplier_id: { type: integer, minimum: 1 }
+      responses:
+        '201': { $ref: '#/components/responses/Offer' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '419': { $ref: '#/components/responses/InvalidCsrf' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /admin/offers/{offer}:
+    parameters:
+      - $ref: '#/components/parameters/OfferId'
+    get:
+      summary: Consultar oferta, elegibilidade e fotos
+      responses:
+        '200': { $ref: '#/components/responses/Offer' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      summary: Alterar dados da oferta
+      description: Alterações em ofertas publicadas pausam a exibição até uma nova confirmação. O fornecedor fica vinculado à oferta criada.
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OfferInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Offer' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '419': { $ref: '#/components/responses/InvalidCsrf' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      summary: Arquivar oferta
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204': { description: Oferta arquivada }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '419': { $ref: '#/components/responses/InvalidCsrf' }
+  /admin/offers/{offer}/publish:
+    parameters:
+      - $ref: '#/components/parameters/OfferId'
+      - $ref: '#/components/parameters/CsrfToken'
+    post:
+      summary: Confirmar condições e publicar ou renovar oferta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirmed]
+              properties:
+                confirmed: { const: true }
+      responses:
+        '200': { $ref: '#/components/responses/Offer' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '419': { $ref: '#/components/responses/InvalidCsrf' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /admin/offers/{offer}/pause:
+    parameters:
+      - $ref: '#/components/parameters/OfferId'
+      - $ref: '#/components/parameters/CsrfToken'
+    post:
+      summary: Pausar oferta publicada
+      responses:
+        '200': { $ref: '#/components/responses/Offer' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '419': { $ref: '#/components/responses/InvalidCsrf' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /admin/offers/{offer}/images:
+    parameters:
+      - $ref: '#/components/parameters/OfferId'
+    post:
+      summary: Enviar foto autorizada para o armazenamento privado
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody: { $ref: '#/components/requestBodies/OfferImage' }
+      responses:
+        '201': { $ref: '#/components/responses/OfferImage' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '419': { $ref: '#/components/responses/InvalidCsrf' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /admin/offers/{offer}/images/{image}:
+    parameters:
+      - $ref: '#/components/parameters/OfferId'
+      - name: image
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      summary: Visualizar foto privada com autorização vigente
+      responses:
+        '200':
+          description: Conteúdo WebP servido sem cache
+          content:
+            image/webp: {}
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      summary: Substituir foto autorizada
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody: { $ref: '#/components/requestBodies/OfferImage' }
+      responses:
+        '200': { $ref: '#/components/responses/OfferImage' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '419': { $ref: '#/components/responses/InvalidCsrf' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      summary: Remover foto e pausar a oferta se perder a última foto autorizada
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204': { description: Foto removida da oferta }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '419': { $ref: '#/components/responses/InvalidCsrf' }
 components:
   securitySchemes:
     session:
@@ -144,7 +313,46 @@ components:
       in: path
       required: true
       schema: { type: integer, minimum: 1 }
+    OfferId:
+      name: offer
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  requestBodies:
+    OfferImage:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [image, origin, authorized]
+            properties:
+              image:
+                type: string
+                format: binary
+                description: Foto JPEG, PNG ou WebP de até 8 MB e 20 megapixels.
+              origin: { type: string, maxLength: 255, writeOnly: true }
+              authorized: { const: '1', description: Confirmação da autorização de uso da foto. }
+              sort_order: { type: integer, minimum: 0 }
   responses:
+    Offer:
+      description: Dados administrativos da oferta
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: '#/components/schemas/Offer' }
+    OfferImage:
+      description: Metadados da foto sem referência interna ao objeto
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: '#/components/schemas/OfferImage' }
     Supplier:
       description: Dados administrativos do fornecedor
       content:
@@ -160,6 +368,48 @@ components:
     InvalidCsrf: { description: Token CSRF ausente ou inválido }
     Invalid: { description: Dados enviados ou transição de autorização inválidos }
   schemas:
+    OfferInput:
+      type: object
+      properties:
+        category_id: { type: integer, minimum: 1 }
+        title: { type: string, maxLength: 255 }
+        slug: { type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 255 }
+        external_sku: { type: [string, 'null'], maxLength: 255 }
+        description: { type: [string, 'null'], maxLength: 4000 }
+        color: { type: [string, 'null'], maxLength: 255 }
+        material: { type: [string, 'null'], maxLength: 255 }
+        size_info: { type: [string, 'null'], maxLength: 255 }
+        unit_price_cents: { type: [integer, 'null'], minimum: 0, maximum: 2147483647 }
+        min_order_qty: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
+        availability: { enum: [available, unavailable, unknown] }
+        source_url: { type: [string, 'null'], format: uri, maxLength: 2048 }
+        observed_at: { type: [string, 'null'], format: date-time }
+    Offer:
+      allOf:
+        - $ref: '#/components/schemas/OfferInput'
+        - type: object
+          required: [id, supplier_id, category_id, title, slug, status, currency]
+          properties:
+            id: { type: integer, minimum: 1 }
+            supplier_id: { type: integer, minimum: 1 }
+            status: { enum: [draft, published, paused, archived] }
+            currency: { const: BRL }
+            last_confirmed_at: { type: [string, 'null'], format: date-time }
+            expires_at: { type: [string, 'null'], format: date-time }
+            publicly_visible: { type: boolean }
+            images:
+              type: array
+              items: { $ref: '#/components/schemas/OfferImage' }
+    OfferImage:
+      type: object
+      required: [id, mime, width, height, sort_order, authorized_at]
+      properties:
+        id: { type: integer, minimum: 1 }
+        mime: { type: string }
+        width: { type: integer, minimum: 1 }
+        height: { type: integer, minimum: 1 }
+        sort_order: { type: integer, minimum: 0 }
+        authorized_at: { type: [string, 'null'], format: date-time }
     SupplierInput:
       type: object
       dependentRequired:

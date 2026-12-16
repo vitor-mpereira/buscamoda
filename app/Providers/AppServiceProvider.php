@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Modules\Catalog\Models\Offer;
+use App\Modules\Catalog\Policies\OfferPolicy;
 use App\Modules\Supplier\Models\Supplier;
 use App\Modules\Supplier\Policies\SupplierPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -28,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('access-admin', fn (User $user): bool => $user->isAdministrator());
+        Gate::policy(Offer::class, OfferPolicy::class);
         Gate::policy(Supplier::class, SupplierPolicy::class);
 
         RateLimiter::for('admin-login', function (Request $request): array {

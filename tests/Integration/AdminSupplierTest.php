@@ -79,7 +79,10 @@ class AdminSupplierTest extends PostgresTestCase
         $audit = DB::table('audit_logs')->where('entity_id', $supplier->id)->orderBy('id')->get();
         $this->assertCount(2, $audit);
         $this->assertSame('supplier.authorization_changed', $audit[1]->action);
-        $this->assertEquals(['from' => 'authorized', 'to' => 'revoked'], json_decode($audit[1]->redacted_changes, true));
+        $this->assertEquals(
+            ['from' => 'authorized', 'to' => 'revoked', 'paused_offers' => 0, 'invalidated_images' => 0],
+            json_decode($audit[1]->redacted_changes, true),
+        );
         $this->assertStringNotContainsString('documento-privado-123', $audit->toJson());
     }
 

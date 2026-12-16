@@ -68,6 +68,17 @@ Entre em [Administração](http://127.0.0.1:8080/admin/login). A lista permite c
 
 A referência da autorização identifica um documento mantido em local privado. A trilha de auditoria registra o autor e a ação sem copiar a referência ou os contatos. Os [endpoints administrativos](docs/openapi.yaml) usam a mesma sessão e a proteção CSRF do site.
 
+O menu **Ofertas** permite criar rascunhos, enviar ou substituir fotos, confirmar condições, publicar, pausar e arquivar. As fotos autorizadas são regravadas como WebP sem os metadados originais e ficam no armazenamento privado. Reconstrua o serviço PHP com `docker compose up -d --build --wait` ao atualizar o suporte a imagens.
+
+A publicação exige fornecedor ativo com autorização vigente, categoria ativa e ao menos uma foto autorizada. Alterações nos dados de uma oferta publicada exigem nova confirmação. O prazo inicial é de 30 dias a partir da confirmação, ajustável em `CATALOG_OFFER_VALIDITY_DAYS`. A consulta de elegibilidade já exclui ofertas vencidas. A revogação pausa as ofertas do fornecedor, invalida suas fotos e inicia a remoção dos arquivos privados.
+
+Com o agendador Laravel ativo, a formalização do vencimento e as novas tentativas de limpeza rodam a cada hora. O Compose local permite executá-las manualmente.
+
+```powershell
+docker compose exec -T app php artisan catalog:expire-offers
+docker compose exec -T app php artisan catalog:purge-media
+```
+
 ### Verificações
 
 ```powershell

@@ -367,7 +367,7 @@ Convenções: chaves primárias UUID/ULID ou bigint conforme padrão escolhido (
 
 Relacionamentos: Supplier 1:N Offer; Category 1:N Offer; Offer 1:N OfferImage; OfferImage 1:N Embedding por versão; Supplier 1:N CatalogImport. Não criar uma entidade global “produto idêntico” sem fonte confiável de identificação. Futuramente, produto canônico pode agrupar ofertas com evidência de equivalência.
 
-O catálogo usa IDs internos bigint e slugs para as páginas públicas. `authorization_expires_at` é opcional e registra o fim da vigência quando informado. A aplicação das regras de autorização e publicação entra nos fluxos administrativos dos tickets seguintes.
+O catálogo usa IDs internos bigint e slugs para as páginas públicas. `authorization_expires_at` é opcional e registra o fim da vigência quando informado. A publicação registra a confirmação explícita das condições, com vencimento inicial em 30 dias configuráveis. Uma consulta de elegibilidade central exclui ofertas vencidas e ofertas sem fornecedor, categoria e mídia elegíveis. O arquivamento administrativo preserva os registros relacionados. A remoção de arquivos privados mantém uma fila de novas tentativas quando o armazenamento falha.
 
 Estados mínimos:
 - fornecedor: `draft | active | suspended | archived`
@@ -619,7 +619,7 @@ Planejamento inicial para 1 desenvolvedor, 8–10 h/semana. 12 semanas (96–120
 - [x] EP02-04 — Design tokens, AppHeader, CategoryNav e layout base responsivo. Prévia do frontend verificada no Chrome em 360, 390, 768, 1024, 1440 e 1536 px, com teste de navegação por teclado.
 - [x] EP03-01 — Migrations, models, factories, categorias e seeds fictícios. [Suíte do catálogo](../phpunit.catalog.xml) validada no PostgreSQL de teste.
 - [x] EP03-02 — Login administrativo, permissões, cadastro e arquivamento de fornecedores, registro e revogação de autorizações com auditoria. [Contrato administrativo](./openapi.yaml).
-- [ ] EP03-03 — CRUD oferta, fotos, publicação/expiração, auditoria.
+- [x] EP03-03 — Gestão administrativa de ofertas e fotos, elegibilidade de publicação, expiração, revogação e auditoria. [Contrato administrativo](./openapi.yaml).
 - [ ] EP03-04 — Importador CSV, relatório de inconsistências, reprocessamento.
 - [ ] EP04-01 — Busca textual, filtros e paginação.
 - [ ] EP04-02 — Spike de modelos: licença, dimensão, recall, latência, custo.
