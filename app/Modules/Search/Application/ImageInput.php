@@ -6,9 +6,11 @@ use InvalidArgumentException;
 
 final readonly class ImageInput
 {
+    public const MAX_BYTES = 8 * 1024 * 1024;
+
     public function __construct(public string $bytes, public string $mime)
     {
-        if ($bytes === '' || strlen($bytes) > 8 * 1024 * 1024) {
+        if ($bytes === '' || strlen($bytes) > self::MAX_BYTES) {
             throw new InvalidArgumentException('A imagem deve ter entre 1 byte e 8 MiB.');
         }
 

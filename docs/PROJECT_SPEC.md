@@ -349,7 +349,7 @@ Convenções: chaves primárias UUID/ULID ou bigint conforme padrão escolhido (
 | `categories` | id, name, slug único, parent_id opcional, active, sort_order |
 | `offers` | id, supplier_id FK, category_id FK, external_sku, slug único, title, description, color, material, size_info, unit_price_cents nullable, currency BRL, min_order_qty nullable, availability, status, source_url, observed_at, last_confirmed_at, expires_at, timestamps |
 | `offer_images` | id, offer_id FK, object_key, checksum, mime, width, height, sort_order, origin, authorized_at |
-| `image_embeddings` | id, image_id FK, model_key, model_version, vector(dimensão configurada), status, error_code, indexed_at |
+| `image_embeddings` | id, image_id FK, image_checksum, model_key, model_version, vector(dimensão do checkpoint), status, error_code, indexed_at |
 | `catalog_imports` | id, supplier_id FK, uploader_id FK, source_type, storage_key, idempotency_key, status, totals, error_report_key, started_at, completed_at |
 | `search_requests` | id público aleatório, session/access binding, type, status, temporary_object_key nullable, model_version, optional result cache key, expires_at, timestamps |
 | `search_events` | id, search_id opcional, event_name, duration_ms, result_count, offer_id opcional, minimal filters/metadata, created_at |
@@ -362,6 +362,7 @@ Convenções: chaves primárias UUID/ULID ou bigint conforme padrão escolhido (
 - `offers(supplier_id, external_sku)` único para SKU não nulo; `offers(category_id, status)`, `offers(status, expires_at)`, `offers(unit_price_cents)`, `suppliers(state, city, status)`.
 - Índice de busca textual sobre título/descrição normalizados; validar stemming e acentuação.
 - `image_embeddings(image_id, model_key, model_version)` único.
+- A fila controla o processamento dos embeddings. O banco persiste os resultados `ready` e `failed`. Um resultado fica desatualizado quando o checksum diverge da foto atual. As consultas também exigem a versão do modelo solicitada e a elegibilidade vigente da imagem.
 - Começar busca vetorial exata com dataset pequeno; medir antes de criar HNSW/IVFFlat. Se usar índice aproximado com filtros, testar recall e candidatos suficientes.
 - Separar dados temporários da consulta e métricas duráveis; expiração apaga objetos temporários e resultados associados.
 
@@ -627,7 +628,7 @@ Planejamento inicial para 1 desenvolvedor, 8–10 h/semana. 12 semanas (96–120
 - [x] EP04-01 — Busca textual, filtros e paginação. [Contrato da API](./openapi.yaml).
 - [x] EP04-02 — Experimento local de busca visual com CLIP e SigLIP 2. [Resultados, licenças e recomendação](./benchmarks/ep04-02-busca-visual.md).
 - [x] EP04-03 — Serviço privado SigLIP 2 INT8 em CPU e `EmbeddingProvider` com fake/testes. [Configuração e contrato interno](../services/vision/README.md).
-- [ ] EP04-04 — Job de indexação e reindexação por versão.
+- [x] EP04-04 — Indexação de fotos elegíveis no pgvector, reindexação por versão e novas tentativas no Redis. [Operação do worker](../services/vision/README.md#indexação-do-catálogo).
 - [ ] EP04-05 — Consulta visual privada, status, ranking, limpeza automática.
 - [ ] EP04-06 — Benchmark rotulado, avaliação e fallback.
 - [ ] EP05-01 — Home e modal de upload.
