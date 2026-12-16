@@ -351,7 +351,7 @@ Convenções: chaves primárias UUID/ULID ou bigint conforme padrão escolhido (
 | `offer_images` | id, offer_id FK, object_key, checksum, mime, width, height, sort_order, origin, authorized_at |
 | `image_embeddings` | id, image_id FK, image_checksum, model_key, model_version, vector(dimensão do checkpoint), status, error_code, indexed_at |
 | `catalog_imports` | id, supplier_id FK, uploader_id FK, source_type, storage_key, idempotency_key, status, totals, error_report_key, started_at, completed_at |
-| `search_requests` | id público aleatório, session/access binding, type, status, temporary_object_key nullable, model_version, optional result cache key, expires_at, timestamps |
+| `search_requests` | id público aleatório, owner_hash da sessão, status, temporary_object_key nullable, model_key, model_version, vetor temporário, expires_at, timestamps |
 | `search_events` | id, search_id opcional, event_name, duration_ms, result_count, offer_id opcional, minimal filters/metadata, created_at |
 | `feedback` | id, search_id opcional, offer_id opcional, type/useful, reason_code, message opcional, moderation_status |
 | `audit_logs` | id, actor_id, action, entity_type/id, redacted_changes, created_at |
@@ -629,7 +629,7 @@ Planejamento inicial para 1 desenvolvedor, 8–10 h/semana. 12 semanas (96–120
 - [x] EP04-02 — Experimento local de busca visual com CLIP e SigLIP 2. [Resultados, licenças e recomendação](./benchmarks/ep04-02-busca-visual.md).
 - [x] EP04-03 — Serviço privado SigLIP 2 INT8 em CPU e `EmbeddingProvider` com fake/testes. [Configuração e contrato interno](../services/vision/README.md).
 - [x] EP04-04 — Indexação de fotos elegíveis no pgvector, reindexação por versão e novas tentativas no Redis. [Operação do worker](../services/vision/README.md#indexação-do-catálogo).
-- [ ] EP04-05 — Consulta visual privada, status, ranking, limpeza automática.
+- [x] EP04-05 — Consulta visual privada por sessão, ranking paginado e limpeza automática da foto e do vetor. [Contrato da API](./openapi.yaml).
 - [ ] EP04-06 — Benchmark rotulado, avaliação e fallback.
 - [ ] EP05-01 — Home e modal de upload.
 - [ ] EP05-02 — Página de resultados desktop conforme mockup, estados.

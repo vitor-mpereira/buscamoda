@@ -41,6 +41,15 @@ class AppServiceProvider extends ServiceProvider
                 'message' => 'Você atingiu o limite de buscas. Tente novamente em instantes.',
             ], 429, $headers)));
 
+        RateLimiter::for('visual-search-upload', function (Request $request): array {
+            $ip = $request->ip() ?? 'unknown';
+
+            return [
+                Limit::perMinute(max(1, config()->integer('visual_search.uploads_per_minute')))->by('minute:'.$ip),
+                Limit::perDay(max(1, config()->integer('visual_search.uploads_per_day')))->by('day:'.$ip),
+            ];
+        });
+
         RateLimiter::for('admin-login', function (Request $request): array {
             $email = $request->input('email');
             $login = is_string($email) ? Str::lower(trim($email)) : '';

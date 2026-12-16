@@ -42,6 +42,18 @@ O worker confere a elegibilidade antes da inferência e antes de gravar o result
 
 O job faz até três tentativas, com intervalos de 15 e 60 segundos. Após esgotá-las, a falha fica registrada no catálogo e em `queue:failed`. Depois de resolver a causa, `docker compose exec -T app php artisan search:index-images --retry-failed` reenfileira as fotos elegíveis que falharam para a versão configurada.
 
+## Busca por imagem
+
+O mesmo worker pode consumir a fila de consultas primeiro e a de indexação em seguida. Aplique a migration de `search_requests` antes de iniciar o worker.
+
+```powershell
+docker compose exec -T app php artisan queue:work redis --queue=vision-search,vision-index --timeout=20
+```
+
+`POST /api/v1/search/image` recebe a foto por formulário multipart no mesmo domínio, com cookie de sessão e token CSRF. O `Location` aponta para `GET /api/v1/search/{id}`, que retorna status e, quando a busca termina, as ofertas paginadas. Somente a sessão que enviou a foto acessa o resultado. A ordenação usa a menor distância cosseno entre as fotos atuais e autorizadas de cada oferta e o vetor temporário da consulta.
+
+`SEARCH_TTL_HOURS` controla a expiração, entre 1 e 24 horas. O agendador executa `search:purge-expired` a cada minuto para apagar a foto e o vetor. O recibo permanece por até mais 24 horas para retornar `410` à mesma sessão, depois é removido. O agendador tenta novamente quando o armazenamento estiver indisponível. Os filtros, a paginação e os estados estão no [contrato HTTP](../../docs/openapi.yaml).
+
 ## Testes
 
 Os testes de rotina usam um encoder simulado, sem download dos pesos. Para repetir a verificação com o modelo fixado, suba o serviço e execute o teste de inferência explícito. Ele gera duas imagens sintéticas e envia os bytes ao processo local.

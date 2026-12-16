@@ -100,6 +100,8 @@ Sem `q`, o endpoint lista as ofertas elegíveis. O padrão são 24 ofertas por p
 
 O perfil `vision` ativa o encoder SigLIP 2 INT8 em CPU. A busca textual funciona com esse perfil desativado. O [guia do serviço](services/vision/README.md) descreve a configuração, o contrato interno e como testar o modelo.
 
+A API de busca por imagem usa a sessão do navegador e a fila `vision-search`. Veja como [iniciar o worker e consultar o status](services/vision/README.md#busca-por-imagem).
+
 ### Verificações
 
 ```powershell

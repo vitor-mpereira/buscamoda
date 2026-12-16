@@ -47,6 +47,13 @@ return [
             'report' => false,
         ],
 
+        'visual_queries' => [
+            'driver' => 'local',
+            'root' => storage_path('app/visual-search'),
+            'visibility' => 'private',
+            'throw' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
