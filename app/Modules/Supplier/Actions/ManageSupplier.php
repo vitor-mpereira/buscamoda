@@ -3,6 +3,10 @@
 namespace App\Modules\Supplier\Actions;
 
 use App\Models\User;
+use App\Modules\Catalog\Actions\OfferMediaStorage;
+use App\Modules\Catalog\Models\Offer;
+use App\Modules\Catalog\Models\OfferImage;
+use App\Modules\Identity\Actions\AuditLog;
 use App\Modules\Supplier\Models\Supplier;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -12,6 +16,8 @@ use Illuminate\Validation\ValidationException;
 
 class ManageSupplier
 {
+    public function __construct(private AuditLog $auditLog, private OfferMediaStorage $mediaStorage) {}
+
     /** @param array<string, mixed> $attributes */
     public function create(User $actor, array $attributes): Supplier
     {
@@ -86,7 +92,18 @@ class ManageSupplier
             }
 
             $current->save();
-            $this->audit($actor, $current, 'supplier.authorization_changed', ['from' => $previous, 'to' => $status]);
+            $changes = ['from' => $previous, 'to' => $status];
+            if ($status === 'revoked') {
+                $changes['paused_offers'] = Offer::whereBelongsTo($current)
+                    ->where('status', 'published')->update(['status' => 'paused']);
+                $images = OfferImage::whereHas('offer', fn ($offer) => $offer->whereBelongsTo($current))->whereNotNull('authorized_at');
+                $keys = (clone $images)->pluck('object_key');
+                $changes['invalidated_images'] = $images->update(['authorized_at' => null]);
+                foreach ($keys as $key) {
+                    $this->mediaStorage->queueDeletion($key);
+                }
+            }
+            $this->audit($actor, $current, 'supplier.authorization_changed', $changes);
 
             return $current;
         });
@@ -100,13 +117,6 @@ class ManageSupplier
     /** @param array<string, mixed> $changes */
     private function audit(User $actor, Supplier $supplier, string $action, array $changes): void
     {
-        DB::table('audit_logs')->insert([
-            'actor_id' => $actor->getKey(),
-            'action' => $action,
-            'entity_type' => 'supplier',
-            'entity_id' => $supplier->getKey(),
-            'redacted_changes' => json_encode($changes, JSON_THROW_ON_ERROR),
-            'created_at' => now(),
-        ]);
+        $this->auditLog->record($actor, $action, 'supplier', $supplier->id, $changes);
     }
 }

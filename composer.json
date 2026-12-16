@@ -5,6 +5,8 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
+        "ext-exif": "*",
+        "ext-gd": "*",
         "ext-pdo_pgsql": "*",
         "ext-redis": "*",
         "inertiajs/inertia-laravel": "^3.0",

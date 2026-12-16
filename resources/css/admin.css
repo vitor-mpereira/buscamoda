@@ -18,6 +18,11 @@ body {
   background: var(--color-surface);
 }
 
+.admin-nav { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.admin-nav [aria-current="page"] { font-weight: 750; }
+.photo-preview { max-width: min(100%, 18rem); max-height: 20rem; object-fit: contain; }
+summary { cursor: pointer; padding-block: var(--space-2); }
+
 main {
   max-width: 64rem;
   margin-inline: auto;

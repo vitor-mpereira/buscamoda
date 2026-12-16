@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Models;
 
 use App\Modules\Supplier\Models\Supplier;
+use Carbon\CarbonImmutable;
 use Database\Factories\OfferFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,6 +11,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property CarbonImmutable|null $observed_at
+ * @property CarbonImmutable|null $last_confirmed_at
+ * @property CarbonImmutable|null $expires_at
+ */
 #[UseFactory(OfferFactory::class)]
 class Offer extends Model
 {

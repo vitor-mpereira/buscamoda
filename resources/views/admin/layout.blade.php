@@ -6,11 +6,18 @@
     <meta name="robots" content="noindex">
     <title>@yield('title') · BuscaModa Atacado</title>
     @vite('resources/css/admin.css')
+    @stack('scripts')
 </head>
 <body>
     <header class="admin-header">
         <a href="{{ route(auth()->check() ? 'admin.suppliers.index' : 'admin.login') }}">BuscaModa Atacado · Administração</a>
         @auth
+            @can('access-admin')
+                <nav class="admin-nav" aria-label="Administração">
+                    <a href="{{ route('admin.suppliers.index') }}" @if(request()->routeIs('admin.suppliers.*')) aria-current="page" @endif>Fornecedores</a>
+                    <a href="{{ route('admin.offers.index') }}" @if(request()->routeIs('admin.offers.*')) aria-current="page" @endif>Ofertas</a>
+                </nav>
+            @endcan
             <form method="post" action="{{ route('admin.logout') }}">
                 @csrf
                 <button class="secondary" type="submit">Sair</button>
