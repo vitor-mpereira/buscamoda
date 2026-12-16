@@ -626,7 +626,7 @@ Planejamento inicial para 1 desenvolvedor, 8–10 h/semana. 12 semanas (96–120
 - [x] EP03-04 — Importador CSV, relatório de inconsistências e reprocessamento seletivo. [Modelo e política de importação](./validation/catalog-intake.md).
 - [x] EP04-01 — Busca textual, filtros e paginação. [Contrato da API](./openapi.yaml).
 - [x] EP04-02 — Experimento local de busca visual com CLIP e SigLIP 2. [Resultados, licenças e recomendação](./benchmarks/ep04-02-busca-visual.md).
-- [ ] EP04-03 — Serviço Python e EmbeddingProvider com fake/testes.
+- [x] EP04-03 — Serviço privado SigLIP 2 INT8 em CPU e `EmbeddingProvider` com fake/testes. [Configuração e contrato interno](../services/vision/README.md).
 - [ ] EP04-04 — Job de indexação e reindexação por versão.
 - [ ] EP04-05 — Consulta visual privada, status, ranking, limpeza automática.
 - [ ] EP04-06 — Benchmark rotulado, avaliação e fallback.

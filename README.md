@@ -96,6 +96,10 @@ curl.exe --get http://127.0.0.1:8080/api/v1/search --data-urlencode "q=regata li
 
 Sem `q`, o endpoint lista as ofertas elegíveis. O padrão são 24 ofertas por página, com máximo de 48. Consulte o [contrato da API](docs/openapi.yaml) para ver todos os parâmetros de busca.
 
+### Serviço de inferência visual
+
+O perfil `vision` ativa o encoder SigLIP 2 INT8 em CPU. A busca textual funciona com esse perfil desativado. O [guia do serviço](services/vision/README.md) descreve a configuração, o contrato interno e como testar o modelo.
+
 ### Verificações
 
 ```powershell

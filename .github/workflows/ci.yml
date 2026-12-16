@@ -35,7 +35,7 @@ jobs:
           ready=false
           for delay in 0 10 30; do
             sleep "$delay"
-            if docker compose pull --ignore-buildable && docker compose build app; then
+            if docker compose pull --ignore-buildable && docker compose --profile vision build app vision; then
               ready=true
               break
             fi
@@ -60,3 +60,5 @@ jobs:
         run: |
           docker compose exec -T postgres psql -U postgres -d postgres < infra/postgres/test-database.sql
           docker compose exec -T -e DB_DATABASE=buscamoda_test app php vendor/bin/phpunit -c phpunit.catalog.xml
+      - name: Testar o contrato do serviço visual
+        run: docker compose --profile vision run --rm --no-deps -T vision python -m unittest -v
