@@ -18,9 +18,35 @@ jobs:
       - name: Preparar ambiente descartável
         shell: pwsh
         run: ./infra/setup-env.ps1
+      - name: Configurar espelho do Docker Hub
+        run: |
+          set -euo pipefail
+          config_file="$(mktemp)"
+          if sudo test -f /etc/docker/daemon.json; then
+            sudo cat /etc/docker/daemon.json
+          else
+            printf '{}\n'
+          fi | jq -e '.["registry-mirrors"] = (["https://mirror.gcr.io"] + ((.["registry-mirrors"] // []) | map(select(. != "https://mirror.gcr.io"))))' > "$config_file"
+          sudo install -D -m 0644 "$config_file" /etc/docker/daemon.json
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}' | jq -e 'map(rtrimstr("/")) | index("https://mirror.gcr.io") != null'
+      - name: Baixar e preparar imagens
+        run: |
+          ready=false
+          for delay in 0 10 30; do
+            sleep "$delay"
+            if docker compose pull --ignore-buildable && docker compose build app; then
+              ready=true
+              break
+            fi
+          done
+          if [[ "$ready" != true ]]; then
+            echo "::error::Não foi possível preparar as imagens do Docker após três tentativas."
+            exit 1
+          fi
       - name: Subir infraestrutura
         run: |
-          docker compose up -d --build --wait --wait-timeout 120
+          docker compose up -d --no-build --pull never --wait --wait-timeout 120
           docker compose exec -T -u root app chown -R www-data:www-data bootstrap/cache storage/framework storage/logs .env
           docker compose exec -T app php infra/check.php
       - name: Instalar e testar o backend
