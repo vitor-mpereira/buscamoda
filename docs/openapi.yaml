@@ -9,6 +9,81 @@ security:
 tags:
   - name: Fornecedores administrativos
 paths:
+  /search:
+    get:
+      security: []
+      summary: Buscar ofertas publicáveis por texto ou filtros
+      description: A busca ignora diferenças de maiúsculas e acentos. Dentro de uma lista, basta corresponder a um valor. Grupos diferentes de filtros precisam ser atendidos juntos.
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 120 } }
+        - name: 'category[]'
+          in: query
+          description: Identificadores das categorias.
+          schema: { type: array, maxItems: 20, items: { type: string, maxLength: 100 } }
+        - name: 'state[]'
+          in: query
+          description: Siglas de UFs brasileiras em maiúsculas.
+          schema: { type: array, maxItems: 20, items: { type: string, pattern: '^[A-Z]{2}$' } }
+        - name: 'city[]'
+          in: query
+          schema: { type: array, maxItems: 20, items: { type: string, maxLength: 80 } }
+        - name: 'neighborhood[]'
+          in: query
+          schema: { type: array, maxItems: 20, items: { type: string, maxLength: 80 } }
+        - { name: price_min_cents, in: query, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+        - { name: price_max_cents, in: query, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+        - { name: max_min_order_qty, in: query, schema: { type: integer, minimum: 1, maximum: 2147483647 } }
+        - { name: availability, in: query, schema: { enum: [available, unavailable, unknown] } }
+        - { name: sort, in: query, schema: { enum: [relevance, price_asc, price_desc, recent], default: relevance } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 10000, default: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 48, default: 24 } }
+      responses:
+        '200':
+          description: Página de ofertas. Valores desconhecidos ficam no fim da ordenação por preço e fora do filtro numérico correspondente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, links, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/SearchOffer' }
+                  links:
+                    type: object
+                    properties:
+                      first: { type: string }
+                      last: { type: string }
+                      next: { type: [string, 'null'] }
+                      prev: { type: [string, 'null'] }
+                  meta:
+                    type: object
+                    required: [page, per_page, total, last_page]
+                    properties:
+                      page: { type: integer }
+                      per_page: { type: integer }
+                      total: { type: integer }
+                      last_page: { type: integer }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429':
+          description: Limite de requisições de busca atingido
+          headers:
+            Retry-After: { schema: { type: integer } }
+  /catalog/offers/{offer}/images/{image}:
+    get:
+      security: []
+      summary: Ler uma foto autorizada de uma oferta elegível
+      parameters:
+        - { name: offer, in: path, required: true, schema: { type: string }, description: Identificador da oferta na URL. }
+        - { name: image, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Foto do catálogo servida sem cache
+          content:
+            image/webp: {}
+            image/png: {}
+            image/jpeg: {}
+        '404': { $ref: '#/components/responses/NotFound' }
   /admin/suppliers:
     get:
       tags: [Fornecedores administrativos]
@@ -460,6 +535,41 @@ components:
     InvalidCsrf: { description: Token CSRF ausente ou inválido }
     Invalid: { description: Dados enviados ou transição de autorização inválidos }
   schemas:
+    SearchOffer:
+      type: object
+      required: [id, slug, title, unit_price_cents, currency, min_order_qty, availability, images, category, supplier]
+      properties:
+        id: { type: integer, minimum: 1 }
+        slug: { type: string }
+        title: { type: string }
+        unit_price_cents: { type: [integer, 'null'], minimum: 0 }
+        currency: { const: BRL }
+        min_order_qty: { type: [integer, 'null'], minimum: 1 }
+        availability: { enum: [available, unavailable, unknown] }
+        observed_at: { type: [string, 'null'], format: date-time }
+        last_confirmed_at: { type: [string, 'null'], format: date-time }
+        images:
+          type: array
+          maxItems: 1
+          items:
+            type: object
+            required: [url, alt]
+            properties:
+              url: { type: string }
+              alt: { type: string }
+        category:
+          type: object
+          properties:
+            slug: { type: string }
+            name: { type: string }
+        supplier:
+          type: object
+          properties:
+            slug: { type: string }
+            name: { type: string }
+            city: { type: string }
+            state: { type: string }
+            neighborhood: { type: [string, 'null'] }
     CatalogImport:
       type: object
       required: [id, supplier_id, status, totals, attempts, report_url]
