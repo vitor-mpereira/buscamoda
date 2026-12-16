@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Models\User;
 use App\Modules\Catalog\Models\Offer;
 use App\Modules\Catalog\Policies\OfferPolicy;
+use App\Modules\Search\Application\EmbeddingProvider;
+use App\Modules\Search\Infrastructure\HttpEmbeddingProvider;
 use App\Modules\Supplier\Models\Supplier;
 use App\Modules\Supplier\Policies\SupplierPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -21,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(EmbeddingProvider::class, HttpEmbeddingProvider::class);
     }
 
     /**

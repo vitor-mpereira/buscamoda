@@ -7,6 +7,7 @@ use App\Modules\Catalog\Models\Offer;
 use App\Modules\Catalog\Models\OfferImage;
 use App\Modules\Supplier\Models\Supplier;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 
@@ -60,6 +61,17 @@ class TextSearchTest extends PostgresTestCase
                 ->assertJsonPath('data.0.id', $strong->id)->assertJsonPath('data.1.id', $weak->id);
         }
         $this->search(['q' => 'de'])->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_text_search_does_not_contact_unavailable_vision_service(): void
+    {
+        config(['vision.internal_url' => 'http://vision:8000', 'vision.internal_token' => 'test-token']);
+        Http::fake(['http://vision:8000/*' => Http::failedConnection()]);
+        $offer = $this->offer(['title' => 'Camisa de linho']);
+
+        $this->search(['q' => 'linho'])->assertOk()->assertJsonPath('data.0.id', $offer->id);
+
+        Http::assertNothingSent();
     }
 
     public function test_category_supplier_and_material_can_be_searched(): void

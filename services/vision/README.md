@@ -1,0 +1,36 @@
+# Serviço privado de inferência visual
+
+O serviço executa o encoder de imagens SigLIP 2 ViT-B/16 INT8 em CPU com duas threads e produz vetores normalizados de 768 dimensões. O peso ONNX fica em `private/visual-search/cache/siglip2-int8.onnx` e é montado somente para leitura. Use o [guia do benchmark](../../experiments/visual-search/README.md) para baixar os artefatos e o [manifesto](../../experiments/visual-search/artifacts.json) para verificar a origem e a licença. O serviço confere o SHA-256 antes de carregar o modelo.
+
+Defina `VISION_INTERNAL_TOKEN` no `.env` com um token aleatório compartilhado entre PHP e Python. Use 64 caracteres hexadecimais gerados por uma fonte criptográfica. `VISION_INTERNAL_URL` aponta para `http://vision:8000` na rede do Compose. `VISION_MODEL_KEY` e `VISION_MODEL_VERSION` identificam o modelo esperado pelo Laravel e devem corresponder aos valores fixados no encoder. O serviço fica acessível somente na rede do Compose.
+
+```powershell
+docker compose --profile vision up -d --build --wait vision
+docker compose --profile vision ps vision
+```
+
+## Contrato HTTP interno
+
+`POST /internal/v1/embeddings/image` recebe `Authorization: Bearer <token>`, `Content-Type` com `image/jpeg`, `image/png` ou `image/webp` e os bytes da imagem no corpo. O limite é de 8 MiB e 20 milhões de pixels. O serviço verifica o formato decodificado e aceita imagens de quadro único.
+
+Uma resposta `200` contém `model_key`, `model_version`, `dimension` e `vector`. O Laravel valida a identificação do modelo, a quantidade de valores, a validade numérica e a norma L2 unitária. O limite para conexão é de 1 segundo e para a chamada completa é de 5 segundos. O cliente executa uma tentativa por chamada. A política de novas tentativas fica com o job de indexação do EP04-04.
+
+| Status | Condição |
+| --- | --- |
+| `400` | Corpo vazio |
+| `401` | Token ausente ou inválido |
+| `413` | Corpo acima do limite de bytes |
+| `415` | Tipo de mídia fora dos formatos aceitos |
+| `422` | Imagem inválida, animada, acima do limite de pixels ou com formato diferente do declarado |
+| `503` | Modelo indisponível, inferência ocupada ou erro de execução |
+
+`GET /healthz` confirma que o processo responde. `GET /readyz` retorna `200` quando o modelo foi carregado e o token está configurado, ou `503` enquanto falta um desses requisitos.
+
+## Testes
+
+Os testes de rotina usam um encoder simulado, sem download dos pesos. Para repetir a verificação com o modelo fixado, suba o serviço e execute o teste de inferência explícito. Ele gera duas imagens sintéticas e envia os bytes ao processo local.
+
+```powershell
+docker compose --profile vision run --rm --no-deps --build -T vision python -m unittest -v
+docker compose --profile vision exec -T -e VISION_SMOKE_TEST=1 vision python -m unittest -v test_vision.SiglipSmokeTest
+```
