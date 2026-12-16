@@ -1,0 +1,39 @@
+# Configuração local e credenciais
+.env
+.env.*
+!.env.example
+auth.json
+*.pem
+*.key
+/.aws/
+/private/
+
+# Dependências e artefatos gerados
+/vendor/
+node_modules/
+/public/build/
+/public/hot
+/public/storage
+/bootstrap/ssr/
+/bootstrap/cache/*.php
+/storage/*.key
+/storage/inertia-devtools/
+/storage/app/*
+!/storage/app/.gitignore
+*.log
+*.sqlite
+*.sqlite3
+.phpunit.cache/
+.phpunit.result.cache
+/coverage/
+/playwright-report/
+/test-results/
+.venv/
+__pycache__/
+*.pyc
+
+# Ferramentas locais
+/.idea/
+/.vscode/
+Thumbs.db
+.DS_Store

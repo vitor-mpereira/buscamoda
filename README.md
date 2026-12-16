@@ -1,0 +1,62 @@
+# BuscaModa Atacado
+
+Buscador de moda feminina no atacado para lojistas que precisam repor peças. A proposta é pesquisar por descrição ou foto, comparar condições e entrar em contato direto com o fornecedor. O MVP não inclui carrinho, checkout ou pagamentos.
+
+## Estado do projeto
+
+O ambiente local reúne Nginx, PHP 8.4 FPM, Laravel 13, PostgreSQL 17 com pgvector e Redis. A página técnica usa Inertia 3, Vue 3, TypeScript, Vite e Tailwind CSS. A validação comercial está pendente. A interface aprovada começa no EP02-04.
+
+## Documentação
+
+- [Especificação e backlog](docs/PROJECT_SPEC.md)
+- [Fluxo de contribuição](CONTRIBUTING.md)
+- [Referência visual aprovada para resultados](docs/layout-buscamoda.png)
+- [ADR 0001 — Arquitetura e ambiente](docs/adr/0001-arquitetura.md)
+- [Entrevistas com lojistas](docs/validation/interviews.md)
+- [Teste manual de busca por foto](docs/validation/manual-search.md)
+- [Participação dos fornecedores](docs/validation/suppliers.md)
+
+## Desenvolvimento local
+
+Use PowerShell na raiz do projeto com Docker Desktop em modo Linux e Docker Compose. Na primeira execução, gere duas senhas independentes. O script se recusa a substituir um arquivo existente.
+
+```powershell
+if (!(Test-Path .env)) { .\infra\setup-env.ps1 }
+docker compose config --quiet
+docker compose up -d --build --wait --wait-timeout 120
+docker compose ps
+docker compose exec -T app php infra/check.php
+curl.exe -fsS http://127.0.0.1:8080/healthz
+```
+
+Espere quatro serviços saudáveis. O teste PHP verifica a distância entre vetores, grava e lê uma chave temporária no Redis e testa arquivos nos diretórios público e privado. A resposta `ok` em `/healthz` verifica o Nginx. Se a porta estiver ocupada, ajuste `APP_PORT` e `APP_URL` no arquivo local e use a nova porta no teste.
+
+### Aplicação
+
+Use Node 24 e npm 11 no host. O PHP e o Composer rodam no contêiner. Depois de iniciar os serviços, instale as versões dos arquivos de lock. Gere a chave apenas na primeira instalação, se estiver vazia.
+
+```powershell
+docker compose exec -T -e COMPOSER_HOME=/tmp/composer app composer install --no-interaction
+if (Select-String -Quiet -Path .env -Pattern '^APP_KEY=$') { docker compose exec -T app php artisan key:generate }
+npm.cmd ci
+npm.cmd run build
+```
+
+Abra [a página técnica](http://127.0.0.1:8080/) e confira o nome do projeto e “Ambiente de desenvolvimento”. A rota [de saúde do Laravel](http://127.0.0.1:8080/up) verifica a inicialização da aplicação. Use `npm.cmd run dev` para trabalhar com atualização automática. Se o host usa Node 22, é possível executar cada comando npm com o prefixo `npx.cmd --yes --package=node@24 --package=npm@11 -- npm` no lugar de `npm.cmd`.
+
+Sessões, cache e conexão de fila usam Redis. O processamento de jobs ainda não está ativo. Nenhuma tabela de negócio é necessária para a página técnica. Para instalações novas, mantenha as pastas de cache e logs graváveis pelo usuário www-data do contêiner.
+
+### Verificações
+
+```powershell
+docker compose exec -T -e COMPOSER_HOME=/tmp/composer app composer check
+npm.cmd run check
+```
+
+O primeiro comando executa Pint, Larastan e PHPUnit. O segundo executa ESLint, vue-tsc, Vitest e o build do Vite. O [fluxo de integração contínua](.github/workflows/ci.yml) usa os mesmos comandos, inicia a infraestrutura e verifica a resposta HTTP. Não use o banco local para testes destrutivos.
+
+Somente o Nginx publica porta no host, restrita a 127.0.0.1. Os serviços usam nomes internos fixos conforme o modelo de ambiente. O Redis é exclusivo da rede do Compose. O PHP usa o papel PostgreSQL `buscamoda`, sem privilégios administrativos. A inicialização SQL só roda em um volume vazio. Alterar senhas no arquivo depois disso exige atualizar também os papéis no banco. Evite exibir a configuração expandida, que contém segredos.
+
+Use `docker compose stop` para parar e `docker compose up -d --wait` para retomar. Os volumes nomeados mantêm o banco, o Redis e `storage/app` entre recriações. Os arquivos desse diretório ficam no volume Docker. Não remova volumes se precisar dos dados. Para diagnosticar uma falha, consulte `docker compose ps -a` e `docker compose logs --tail 50 SERVIÇO`, substituindo SERVIÇO por nginx, app, postgres ou redis.
+
+Trabalhe em um ticket aprovado por vez. Para desenvolvimento, use dados fictícios e imagens próprias ou licenciadas. Guarde entrevistas preenchidas, autorizações, catálogos reais, fotos de consulta e segredos fora do repositório. Os arquivos em `docs/validation/` são modelos em branco e exemplos fictícios.

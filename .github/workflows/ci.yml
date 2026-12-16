@@ -1,0 +1,32 @@
+name: Qualidade
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Preparar ambiente descartável
+        shell: pwsh
+        run: ./infra/setup-env.ps1
+      - name: Subir infraestrutura
+        run: |
+          docker compose up -d --build --wait --wait-timeout 120
+          docker compose exec -T -u root app chown -R www-data:www-data bootstrap/cache storage/framework storage/logs .env
+          docker compose exec -T app php infra/check.php
+      - name: Instalar e testar o backend
+        run: |
+          docker compose exec -T -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-interaction --prefer-dist --no-scripts
+          docker compose exec -T app php artisan package:discover
+          docker compose exec -T app php artisan key:generate
+          docker compose exec -T -e COMPOSER_HOME=/tmp/checks app composer check
+          curl -fsS http://127.0.0.1:8080/ | grep -q Foundation
