@@ -4,5 +4,6 @@ parameters:
     level: 6
     paths:
         - app
+        - database
         - routes
     tmpDir: /tmp/buscamoda-phpstan
