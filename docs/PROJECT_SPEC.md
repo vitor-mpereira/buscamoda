@@ -613,8 +613,8 @@ Planejamento inicial para 1 desenvolvedor, 8–10 h/semana. 12 semanas (96–120
 - [ ] EP01-03 — Conseguir autorização e formato de catálogo dos fornecedores. [Abordagem](./validation/suppliers.md), [minuta](./validation/supplier-authorization.md) e [formato proposto](./validation/catalog-intake.md) preparados. Confirmações pendentes.
 - [x] EP02-01 — Inicializar repositório, criar [README](../README.md) e registrar [ADR da stack](./adr/0001-arquitetura.md).
 - [x] EP02-02 — Docker Compose, DB pgvector, Redis, storage e .env.example. [Inicialização e testes locais](../README.md#desenvolvimento-local).
-- [x] EP02-03 — Configurar Laravel/Vue/TypeScript/Tailwind, lint, testes, CI. [Verificações locais](../README.md#verificações) aprovadas. Execução remota da CI pendente.
-- [ ] EP02-04 — Design tokens, AppHeader, CategoryNav e layout base responsivo.
+- [x] EP02-03 — Configurar Laravel/Vue/TypeScript/Tailwind, lint, testes, CI. [Verificações locais](../README.md#verificações) e [CI no GitHub](https://github.com/vitor-mpereira/buscamoda/actions/runs/49836381894) aprovadas.
+- [ ] EP02-04 — Design tokens, AppHeader, CategoryNav e layout base responsivo implementados na página técnica. Revisão visual em navegador pendente.
 - [ ] EP03-01 — Migrations, models, factories, categorias e seeds fictícios.
 - [ ] EP03-02 — Login admin, policies, CRUD fornecedor/autorização.
 - [ ] EP03-03 — CRUD oferta, fotos, publicação/expiração, auditoria.

@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import PublicLayout from '../layouts/PublicLayout.vue'
+
 defineProps<{ appName: string }>()
 </script>
 
 <template>
-  <main class="grid min-h-screen place-content-center gap-3 bg-stone-50 px-6 text-center text-stone-900">
-    <h1 class="text-3xl font-bold">{{ appName }}</h1>
-    <p>Ambiente de desenvolvimento</p>
-  </main>
+  <PublicLayout current-href="/">
+    <h1 class="text-2xl font-bold md:text-4xl">{{ appName }}</h1>
+    <p class="mt-2 text-[var(--color-muted)]">Ambiente de desenvolvimento</p>
+  </PublicLayout>
 </template>

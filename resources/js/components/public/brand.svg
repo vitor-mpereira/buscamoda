@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 254 52">
+  <g fill="none" stroke="#8d3449" stroke-linecap="round" stroke-width="5">
+    <circle cx="18" cy="22" r="14"/>
+    <path d="m29 33 11 11"/>
+  </g>
+  <text x="52" y="31" fill="#212121" font-family="Inter,system-ui,sans-serif" font-size="36" font-weight="800" textLength="201" lengthAdjust="spacingAndGlyphs">buscamoda</text>
+  <text x="54" y="50" fill="#212121" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" letter-spacing="4">ATACADO</text>
+</svg>
