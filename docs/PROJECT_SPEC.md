@@ -461,6 +461,8 @@ Modelo candidato OpenCLIP/CLIP pré-treinado; comparar alternativas e licenças 
 
 PostgreSQL inicialmente: correspondência textual normalizada para português, prefixos/trigram quando útil, categoria e descrição. Priorizar título e termos específicos. Sinônimos/acentos devem ser avaliados, não inventados em massa. Para busca visual, similaridade é fator primário, atualização e texto opcionais como desempate ou re-ranking calibrado. Ordenação por preço deve respeitar preço unitário válido, e ofertas expiradas nunca entram.
 
+A API de busca textual usa os termos normalizados do título, atributos e descrição, com maior peso no título. Também aceita correspondências completas no nome da categoria ou do fornecedor. O documento textual é mantido pelo PostgreSQL e indexado em GIN. Preços desconhecidos ficam no fim das duas ordenações por preço. A ordenação por relevância usa a atualização e o ID como desempate. As fotos retornadas são servidas por uma rota que reavalia a autorização e a elegibilidade a cada requisição.
+
 Exemplo de fórmula **apenas como hipótese**: score = 0,75 × similaridade normalizada + 0,15 × aderência textual/categoria + 0,10 × atualização. Se texto/contexto não existir, redistribuir pesos ou usar score visual; não misturar escalas sem normalização. Ajustar por conjunto rotulado; não exibir o score bruto como porcentagem.
 
 ### 9.4 Avaliação da qualidade
@@ -622,7 +624,7 @@ Planejamento inicial para 1 desenvolvedor, 8–10 h/semana. 12 semanas (96–120
 - [x] EP03-02 — Login administrativo, permissões, cadastro e arquivamento de fornecedores, registro e revogação de autorizações com auditoria. [Contrato administrativo](./openapi.yaml).
 - [x] EP03-03 — Gestão administrativa de ofertas e fotos, elegibilidade de publicação, expiração, revogação e auditoria. [Contrato administrativo](./openapi.yaml).
 - [x] EP03-04 — Importador CSV, relatório de inconsistências e reprocessamento seletivo. [Modelo e política de importação](./validation/catalog-intake.md).
-- [ ] EP04-01 — Busca textual, filtros e paginação.
+- [x] EP04-01 — Busca textual, filtros e paginação. [Contrato da API](./openapi.yaml).
 - [ ] EP04-02 — Spike de modelos: licença, dimensão, recall, latência, custo.
 - [ ] EP04-03 — Serviço Python e EmbeddingProvider com fake/testes.
 - [ ] EP04-04 — Job de indexação e reindexação por versão.

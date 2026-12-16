@@ -85,6 +85,16 @@ Use o SKU do fornecedor para atualizar uma oferta. Para confirmar a criação de
 
 Nas primeiras importações, deixe `image_reference` vazio e envie as fotos depois pela tela de oferta. Em atualizações, `foto:ID` pode indicar uma foto já autorizada e vinculada àquela oferta. O CSV original fica privado e serve ao reprocessamento. Consulte o [guia do catálogo](docs/validation/catalog-intake.md) para ver o formato.
 
+### Busca textual
+
+Após aplicar as migrations, consulte `GET /api/v1/search` sem login. Use, por exemplo, os filtros mostrados abaixo. O endpoint retorna apenas ofertas elegíveis para exibição, por isso os rascunhos criados pelo seed não aparecem.
+
+```powershell
+curl.exe --get http://127.0.0.1:8080/api/v1/search --data-urlencode "q=regata linho" --data-urlencode "state[]=SP" --data-urlencode "max_min_order_qty=6"
+```
+
+Sem `q`, o endpoint lista as ofertas elegíveis. O padrão são 24 ofertas por página, com máximo de 48. Consulte o [contrato da API](docs/openapi.yaml) para ver todos os parâmetros de busca.
+
 ### Verificações
 
 ```powershell

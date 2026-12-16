@@ -33,6 +33,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Offer::class, OfferPolicy::class);
         Gate::policy(Supplier::class, SupplierPolicy::class);
 
+        RateLimiter::for('catalog-search', fn (Request $request): Limit => Limit::perMinute(max(1, (int) config('catalog.text_search_per_minute')))
+            ->by($request->ip() ?? 'unknown')
+            ->response(fn (Request $request, array $headers) => response()->json([
+                'message' => 'Você atingiu o limite de buscas. Tente novamente em instantes.',
+            ], 429, $headers)));
+
         RateLimiter::for('admin-login', function (Request $request): array {
             $email = $request->input('email');
             $login = is_string($email) ? Str::lower(trim($email)) : '';
