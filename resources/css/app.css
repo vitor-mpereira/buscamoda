@@ -1,3 +1,28 @@
 @import "tailwindcss" source(none);
 @source "../js";
 @source "../views";
+
+:root {
+  --color-primary: #8d3449;
+  --color-primary-hover: #70283b;
+  --color-bg: #faf8f7;
+  --color-surface: #fff;
+  --color-text: #212121;
+  --color-muted: #646464;
+  --color-border: #e4e1e0;
+  --color-success: #166534;
+  --color-warning: #92400e;
+  --color-error: #b91c1c;
+  --radius-card: 8px;
+  --radius-control: 6px;
+  --font-public: Inter, system-ui, sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --container-max: 100rem;
+  --page-gutter: clamp(var(--space-4), 2.1vw, var(--space-8));
+}
