@@ -27,9 +27,15 @@ class OfferPublication
             ->whereHas('images', fn (Builder $image) => $image->where('authorized_at', '<=', $at));
     }
 
-    public function supplierAllowsMedia(Supplier $supplier, CarbonInterface $at): bool
+    public function supplierIsAuthorized(Supplier $supplier, CarbonInterface $at): bool
     {
-        return $this->authorizedSupplier(Supplier::query()->whereKey($supplier->getKey()), $at)->exists();
+        return $this->authorizedSuppliers($at)->whereKey($supplier->getKey())->exists();
+    }
+
+    /** @return Builder<Supplier> */
+    public function authorizedSuppliers(CarbonInterface $at): Builder
+    {
+        return $this->authorizedSupplier(Supplier::query(), $at);
     }
 
     /**

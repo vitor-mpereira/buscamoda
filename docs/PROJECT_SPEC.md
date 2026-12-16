@@ -486,6 +486,7 @@ Acesso a catálogo é o maior risco comercial, não a programação.
 - Referência da imagem deve associar upload ou objeto previamente autorizado; se houver download externo autorizado, restringir origem/host e impedir SSRF, limites e redirecionamentos indevidos.
 - Validar colunas, encoding, tamanho do lote, datas, categoria, números, duplicidades e autorização. Relatório por linha e erro; importador não deve publicar silenciosamente dados inválidos.
 - Upsert por fornecedor + SKU externo; transação por lote controlado; só indexar imagem nova/alterada. Usar idempotency key; repetir job com segurança.
+- A importação administrativa inicial processa até 200 linhas por lote de forma síncrona, com até 2 MB por arquivo. A chave de idempotência considera fornecedor, conteúdo e confirmação de criação de ofertas sem SKU. Os códigos internos `~BM-` identificam essas ofertas em lotes posteriores. A [política de recebimento](./validation/catalog-intake.md#importação-no-buscamoda) descreve o reprocessamento e as referências de fotos.
 - Moderar novos fornecedores e ofertas. Agendar revisão de validade, ocultação de dados expirados, reconfirmação e retirada.
 - Gerar relatório de saúde: ofertas ativas, vencidas, sem foto, sem preço, com embedding pendente/falho, últimas atualizações.
 
@@ -620,7 +621,7 @@ Planejamento inicial para 1 desenvolvedor, 8–10 h/semana. 12 semanas (96–120
 - [x] EP03-01 — Migrations, models, factories, categorias e seeds fictícios. [Suíte do catálogo](../phpunit.catalog.xml) validada no PostgreSQL de teste.
 - [x] EP03-02 — Login administrativo, permissões, cadastro e arquivamento de fornecedores, registro e revogação de autorizações com auditoria. [Contrato administrativo](./openapi.yaml).
 - [x] EP03-03 — Gestão administrativa de ofertas e fotos, elegibilidade de publicação, expiração, revogação e auditoria. [Contrato administrativo](./openapi.yaml).
-- [ ] EP03-04 — Importador CSV, relatório de inconsistências, reprocessamento.
+- [x] EP03-04 — Importador CSV, relatório de inconsistências e reprocessamento seletivo. [Modelo e política de importação](./validation/catalog-intake.md).
 - [ ] EP04-01 — Busca textual, filtros e paginação.
 - [ ] EP04-02 — Spike de modelos: licença, dimensão, recall, latência, custo.
 - [ ] EP04-03 — Serviço Python e EmbeddingProvider com fake/testes.

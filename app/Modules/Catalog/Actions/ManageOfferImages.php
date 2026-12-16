@@ -32,7 +32,7 @@ class ManageOfferImages
                 $current = $this->offers->lockForWrite($offer);
                 Gate::forUser($actor)->authorize('update', $current);
                 $at = CarbonImmutable::now('UTC');
-                if (! $this->publication->supplierAllowsMedia($current->supplier, $at)) {
+                if (! $this->publication->supplierIsAuthorized($current->supplier, $at)) {
                     throw ValidationException::withMessages(['image' => 'A foto exige fornecedor ativo e com autorização vigente.']);
                 }
 

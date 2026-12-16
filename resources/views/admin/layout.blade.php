@@ -16,6 +16,7 @@
                 <nav class="admin-nav" aria-label="Administração">
                     <a href="{{ route('admin.suppliers.index') }}" @if(request()->routeIs('admin.suppliers.*')) aria-current="page" @endif>Fornecedores</a>
                     <a href="{{ route('admin.offers.index') }}" @if(request()->routeIs('admin.offers.*')) aria-current="page" @endif>Ofertas</a>
+                    <a href="{{ route('admin.imports.index') }}" @if(request()->routeIs('admin.imports.*')) aria-current="page" @endif>Importações</a>
                 </nav>
             @endcan
             <form method="post" action="{{ route('admin.logout') }}">
