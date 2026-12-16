@@ -45,7 +45,7 @@ npm.cmd run build
 
 Abra [a página técnica](http://127.0.0.1:8080/) e confira o nome do projeto e “Ambiente de desenvolvimento”. A rota [de saúde do Laravel](http://127.0.0.1:8080/up) verifica a inicialização da aplicação. Use `npm.cmd run dev` para trabalhar com atualização automática. Se o host usa Node 22, é possível executar cada comando npm com o prefixo `npx.cmd --yes --package=node@24 --package=npm@11 -- npm` no lugar de `npm.cmd`.
 
-Sessões, cache e conexão de fila usam Redis. O processamento de jobs ainda não está ativo. A página técnica funciona sem consultar o catálogo. Para instalações novas, mantenha as pastas de cache e logs graváveis pelo usuário www-data do contêiner.
+Sessões, cache e fila usam Redis. A [indexação visual](services/vision/README.md#indexação-do-catálogo) usa um worker dedicado. A página técnica funciona sem consultar o catálogo. Para instalações novas, mantenha as pastas de cache e logs graváveis pelo usuário www-data do contêiner.
 
 ### Catálogo local
 
