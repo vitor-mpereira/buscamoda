@@ -618,7 +618,7 @@ Planejamento inicial para 1 desenvolvedor, 8–10 h/semana. 12 semanas (96–120
 - [x] EP02-03 — Configurar Laravel/Vue/TypeScript/Tailwind, lint, testes, CI. [Verificações locais](../README.md#verificações) e [CI no GitHub](https://github.com/vitor-mpereira/buscamoda/actions/runs/49836381894) aprovadas.
 - [x] EP02-04 — Design tokens, AppHeader, CategoryNav e layout base responsivo. Prévia do frontend verificada no Chrome em 360, 390, 768, 1024, 1440 e 1536 px, com teste de navegação por teclado.
 - [x] EP03-01 — Migrations, models, factories, categorias e seeds fictícios. [Suíte do catálogo](../phpunit.catalog.xml) validada no PostgreSQL de teste.
-- [ ] EP03-02 — Login admin, policies, CRUD fornecedor/autorização.
+- [x] EP03-02 — Login administrativo, permissões, cadastro e arquivamento de fornecedores, registro e revogação de autorizações com auditoria. [Contrato administrativo](./openapi.yaml).
 - [ ] EP03-03 — CRUD oferta, fotos, publicação/expiração, auditoria.
 - [ ] EP03-04 — Importador CSV, relatório de inconsistências, reprocessamento.
 - [ ] EP04-01 — Busca textual, filtros e paginação.

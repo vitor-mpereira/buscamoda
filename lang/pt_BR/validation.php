@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'after' => 'O campo :attribute deve conter uma data posterior à de hoje.',
+    'date_format' => 'O campo :attribute deve conter uma data válida.',
+    'email' => 'Informe um e-mail válido.',
+    'in' => 'Selecione uma opção válida para :attribute.',
+    'max' => ['string' => 'O campo :attribute deve ter até :max caracteres.'],
+    'regex' => 'O formato do campo :attribute é inválido.',
+    'required' => 'Preencha o campo :attribute.',
+    'required_with' => 'Preencha o campo :attribute junto com :values.',
+    'string' => 'O campo :attribute deve ser um texto.',
+    'unique' => 'O valor do campo :attribute já está em uso.',
+    'attributes' => [
+        'name' => 'nome',
+        'slug' => 'identificador na URL',
+        'description' => 'descrição',
+        'city' => 'cidade',
+        'state' => 'UF',
+        'neighborhood' => 'bairro',
+        'contact_type' => 'canal oficial',
+        'official_contact' => 'contato oficial',
+        'status' => 'situação',
+        'email' => 'e-mail',
+        'password' => 'senha',
+        'authorization_status' => 'situação da autorização',
+        'authorization_reference' => 'referência da autorização',
+        'authorization_expires_at' => 'vencimento da autorização',
+        'q' => 'nome do fornecedor',
+    ],
+];

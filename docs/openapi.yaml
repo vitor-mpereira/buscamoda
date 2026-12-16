@@ -1,0 +1,199 @@
+openapi: 3.1.0
+info:
+  title: BuscaModa Atacado
+  version: 0.1.0
+servers:
+  - url: /api/v1
+security:
+  - session: []
+tags:
+  - name: Fornecedores administrativos
+paths:
+  /admin/suppliers:
+    get:
+      tags: [Fornecedores administrativos]
+      summary: Listar fornecedores
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 120 }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: Página com até 20 fornecedores
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, links, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Supplier' }
+                  links: { type: object }
+                  meta: { type: object }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    post:
+      tags: [Fornecedores administrativos]
+      summary: Cadastrar fornecedor
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/SupplierInput'
+                - required: [name, slug, city, state]
+      responses:
+        '201': { $ref: '#/components/responses/Supplier' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '419': { $ref: '#/components/responses/InvalidCsrf' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /admin/suppliers/{supplier}:
+    parameters:
+      - $ref: '#/components/parameters/SupplierId'
+    get:
+      tags: [Fornecedores administrativos]
+      summary: Consultar fornecedor
+      responses:
+        '200': { $ref: '#/components/responses/Supplier' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Fornecedores administrativos]
+      summary: Alterar dados de um fornecedor
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupplierInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Supplier' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '419': { $ref: '#/components/responses/InvalidCsrf' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    delete:
+      tags: [Fornecedores administrativos]
+      summary: Arquivar fornecedor e preservar os registros associados
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204': { description: Fornecedor arquivado }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '419': { $ref: '#/components/responses/InvalidCsrf' }
+  /admin/suppliers/{supplier}/authorization:
+    parameters:
+      - $ref: '#/components/parameters/SupplierId'
+      - $ref: '#/components/parameters/CsrfToken'
+    patch:
+      tags: [Fornecedores administrativos]
+      summary: Registrar ou revogar autorização de catálogo
+      description: O vencimento ocorre no início da data informada em UTC. A revogação preserva a referência privada e as datas já registradas.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  required: [authorization_status, authorization_reference]
+                  properties:
+                    authorization_status: { const: authorized }
+                    authorization_reference: { type: string, minLength: 1, maxLength: 255, writeOnly: true }
+                    authorization_expires_at: { type: [string, 'null'], format: date }
+                - type: object
+                  required: [authorization_status]
+                  properties:
+                    authorization_status: { const: revoked }
+      responses:
+        '200': { $ref: '#/components/responses/Supplier' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '419': { $ref: '#/components/responses/InvalidCsrf' }
+        '422': { $ref: '#/components/responses/Invalid' }
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: buscamoda-atacado-session
+      description: Cookie de sessão emitido no login administrativo. Respeita o nome configurado no Laravel.
+  parameters:
+    CsrfToken:
+      name: X-CSRF-TOKEN
+      in: header
+      required: true
+      schema: { type: string }
+    SupplierId:
+      name: supplier
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  responses:
+    Supplier:
+      description: Dados administrativos do fornecedor
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: '#/components/schemas/Supplier' }
+    Unauthenticated: { description: Autenticação necessária }
+    Forbidden: { description: A conta ou o estado do fornecedor não permite essa operação }
+    NotFound: { description: Fornecedor não encontrado }
+    InvalidCsrf: { description: Token CSRF ausente ou inválido }
+    Invalid: { description: Dados enviados ou transição de autorização inválidos }
+  schemas:
+    SupplierInput:
+      type: object
+      dependentRequired:
+        contact_type: [official_contact]
+        official_contact: [contact_type]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 255 }
+        slug: { type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 255 }
+        description: { type: [string, 'null'], maxLength: 4000 }
+        city: { type: string, minLength: 1, maxLength: 255 }
+        state: { type: string, pattern: '^[A-Z]{2}$' }
+        neighborhood: { type: [string, 'null'], maxLength: 255 }
+        contact_type: { enum: [email, whatsapp, null] }
+        official_contact:
+          type: [string, 'null']
+          maxLength: 255
+          description: E-mail ou número de WhatsApp em formato internacional com + e DDI.
+        status: { enum: [draft, active, suspended] }
+    Supplier:
+      type: object
+      required: [id, name, slug, city, state, status, authorization_status]
+      properties:
+        id: { type: integer, minimum: 1 }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: [string, 'null'] }
+        city: { type: string }
+        state: { type: string }
+        neighborhood: { type: [string, 'null'] }
+        contact_type: { enum: [email, whatsapp, null] }
+        official_contact: { type: [string, 'null'] }
+        status: { enum: [draft, active, suspended, archived] }
+        authorization_status: { enum: [pending, authorized, revoked] }
+        authorization_expired: { type: boolean }
+        authorized_at: { type: [string, 'null'], format: date-time }
+        authorization_expires_at: { type: [string, 'null'], format: date-time }
+        verified_at: { type: [string, 'null'], format: date-time }

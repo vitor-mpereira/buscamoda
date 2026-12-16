@@ -56,6 +56,18 @@ docker compose exec -T app php artisan db:seed
 docker compose exec -T app php artisan db:seed --class=CatalogDemoSeeder
 ```
 
+### Administração
+
+Aplique as migrations e crie uma conta administrativa pelo terminal interativo. A senha é digitada sem eco, deve ter pelo menos 16 caracteres e pode ter até 72 bytes. O comando recusa um e-mail já cadastrado e não há conta administrativa no seed.
+
+```powershell
+docker compose exec app php artisan admin:create
+```
+
+Entre em [Administração](http://127.0.0.1:8080/admin/login). A lista permite cadastrar, editar e arquivar fornecedores, além de registrar e revogar uma autorização. O arquivamento preserva as ofertas relacionadas. Para WhatsApp, informe o número no formato internacional com DDI.
+
+A referência da autorização identifica um documento mantido em local privado. A trilha de auditoria registra o autor e a ação sem copiar a referência ou os contatos. Os [endpoints administrativos](docs/openapi.yaml) usam a mesma sessão e a proteção CSRF do site.
+
 ### Verificações
 
 ```powershell

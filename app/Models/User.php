@@ -13,6 +13,13 @@ class User extends Authenticatable
 {
     use Notifiable;
 
+    protected $attributes = ['role' => 'member'];
+
+    public function isAdministrator(): bool
+    {
+        return $this->role === 'admin';
+    }
+
     /**
      * Get the attributes that should be cast.
      *
