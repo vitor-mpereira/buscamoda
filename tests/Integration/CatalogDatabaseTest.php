@@ -8,29 +8,11 @@ use App\Modules\Catalog\Models\OfferImage;
 use App\Modules\Supplier\Models\Supplier;
 use Database\Seeders\CatalogDemoSeeder;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\TestCase;
 
-class CatalogDatabaseTest extends TestCase
+class CatalogDatabaseTest extends PostgresTestCase
 {
-    use RefreshDatabase {
-        refreshDatabase as private refreshCatalogDatabase;
-    }
-
-    public function refreshDatabase(): void
-    {
-        $connection = DB::connection();
-
-        if ($connection->getDriverName() !== 'pgsql' || $connection->getDatabaseName() !== 'buscamoda_test') {
-            throw new \LogicException('A suíte do catálogo exige o PostgreSQL dedicado buscamoda_test.');
-        }
-
-        $this->refreshCatalogDatabase();
-    }
-
     public function test_factories_preserve_catalog_relationships_and_safe_defaults(): void
     {
         $parent = Category::factory()->create();
