@@ -30,3 +30,7 @@ jobs:
           docker compose exec -T app php artisan key:generate
           docker compose exec -T -e COMPOSER_HOME=/tmp/checks app composer check
           curl -fsS http://127.0.0.1:8080/ | grep -q Foundation
+      - name: Testar o catálogo em PostgreSQL
+        run: |
+          docker compose exec -T postgres psql -U postgres -d postgres < infra/postgres/test-database.sql
+          docker compose exec -T -e DB_DATABASE=buscamoda_test app php vendor/bin/phpunit -c phpunit.catalog.xml

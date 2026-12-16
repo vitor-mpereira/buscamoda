@@ -345,7 +345,7 @@ Convenções: chaves primárias UUID/ULID ou bigint conforme padrão escolhido (
 | Tabela | Campos essenciais e relacionamentos |
 |---|---|
 | `users` | id, name, email único, password hash, role/admin permissions, timestamps |
-| `suppliers` | id, name, slug único, description, city, state, neighborhood, contact_type, official_contact, status, authorization_status, authorization_reference privada, authorized_at, verified_at |
+| `suppliers` | id, name, slug único, description, city, state, neighborhood, contact_type, official_contact, status, authorization_status, authorization_reference privada, authorized_at, authorization_expires_at, verified_at |
 | `categories` | id, name, slug único, parent_id opcional, active, sort_order |
 | `offers` | id, supplier_id FK, category_id FK, external_sku, slug único, title, description, color, material, size_info, unit_price_cents nullable, currency BRL, min_order_qty nullable, availability, status, source_url, observed_at, last_confirmed_at, expires_at, timestamps |
 | `offer_images` | id, offer_id FK, object_key, checksum, mime, width, height, sort_order, origin, authorized_at |
@@ -366,6 +366,8 @@ Convenções: chaves primárias UUID/ULID ou bigint conforme padrão escolhido (
 - Separar dados temporários da consulta e métricas duráveis; expiração apaga objetos temporários e resultados associados.
 
 Relacionamentos: Supplier 1:N Offer; Category 1:N Offer; Offer 1:N OfferImage; OfferImage 1:N Embedding por versão; Supplier 1:N CatalogImport. Não criar uma entidade global “produto idêntico” sem fonte confiável de identificação. Futuramente, produto canônico pode agrupar ofertas com evidência de equivalência.
+
+O catálogo usa IDs internos bigint e slugs para as páginas públicas. `authorization_expires_at` é opcional e registra o fim da vigência quando informado. A aplicação das regras de autorização e publicação entra nos fluxos administrativos dos tickets seguintes.
 
 Estados mínimos:
 - fornecedor: `draft | active | suspended | archived`
@@ -615,7 +617,7 @@ Planejamento inicial para 1 desenvolvedor, 8–10 h/semana. 12 semanas (96–120
 - [x] EP02-02 — Docker Compose, DB pgvector, Redis, storage e .env.example. [Inicialização e testes locais](../README.md#desenvolvimento-local).
 - [x] EP02-03 — Configurar Laravel/Vue/TypeScript/Tailwind, lint, testes, CI. [Verificações locais](../README.md#verificações) e [CI no GitHub](https://github.com/vitor-mpereira/buscamoda/actions/runs/49836381894) aprovadas.
 - [x] EP02-04 — Design tokens, AppHeader, CategoryNav e layout base responsivo. Prévia do frontend verificada no Chrome em 360, 390, 768, 1024, 1440 e 1536 px, com teste de navegação por teclado.
-- [ ] EP03-01 — Migrations, models, factories, categorias e seeds fictícios.
+- [x] EP03-01 — Migrations, models, factories, categorias e seeds fictícios. [Suíte do catálogo](../phpunit.catalog.xml) validada no PostgreSQL de teste.
 - [ ] EP03-02 — Login admin, policies, CRUD fornecedor/autorização.
 - [ ] EP03-03 — CRUD oferta, fotos, publicação/expiração, auditoria.
 - [ ] EP03-04 — Importador CSV, relatório de inconsistências, reprocessamento.

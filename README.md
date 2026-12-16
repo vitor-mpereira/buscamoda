@@ -44,7 +44,17 @@ npm.cmd run build
 
 Abra [a página técnica](http://127.0.0.1:8080/) e confira o nome do projeto e “Ambiente de desenvolvimento”. A rota [de saúde do Laravel](http://127.0.0.1:8080/up) verifica a inicialização da aplicação. Use `npm.cmd run dev` para trabalhar com atualização automática. Se o host usa Node 22, é possível executar cada comando npm com o prefixo `npx.cmd --yes --package=node@24 --package=npm@11 -- npm` no lugar de `npm.cmd`.
 
-Sessões, cache e conexão de fila usam Redis. O processamento de jobs ainda não está ativo. Nenhuma tabela de negócio é necessária para a página técnica. Para instalações novas, mantenha as pastas de cache e logs graváveis pelo usuário www-data do contêiner.
+Sessões, cache e conexão de fila usam Redis. O processamento de jobs ainda não está ativo. A página técnica funciona sem consultar o catálogo. Para instalações novas, mantenha as pastas de cache e logs graváveis pelo usuário www-data do contêiner.
+
+### Catálogo local
+
+Com a aplicação iniciada, aplique as migrations do catálogo e carregue a taxonomia inicial. Para incluir a oferta fictícia em rascunho, execute o terceiro comando. Ele grava uma imagem técnica de um pixel no armazenamento privado.
+
+```powershell
+docker compose exec -T app php artisan migrate
+docker compose exec -T app php artisan db:seed
+docker compose exec -T app php artisan db:seed --class=CatalogDemoSeeder
+```
 
 ### Verificações
 
@@ -53,7 +63,14 @@ docker compose exec -T -e COMPOSER_HOME=/tmp/composer app composer check
 npm.cmd run check
 ```
 
-O primeiro comando executa Pint, Larastan e PHPUnit. O segundo executa ESLint, vue-tsc, Vitest e o build do Vite. O [fluxo de integração contínua](.github/workflows/ci.yml) usa os mesmos comandos, inicia a infraestrutura e verifica a resposta HTTP. Não use o banco local para testes destrutivos.
+O primeiro comando executa Pint, Larastan e PHPUnit. O segundo executa ESLint, vue-tsc, Vitest e o build do Vite. O [fluxo de integração contínua](.github/workflows/ci.yml) usa os mesmos comandos, inicia a infraestrutura e verifica a resposta HTTP.
+
+As verificações de integridade do catálogo usam PostgreSQL e recriam as tabelas no banco dedicado `buscamoda_test`. Reserve esse banco exclusivamente para testes. No PowerShell, prepare o banco e execute a suíte assim.
+
+```powershell
+Get-Content -Raw infra/postgres/test-database.sql | docker compose exec -T postgres psql -U postgres -d postgres
+docker compose exec -T -e DB_DATABASE=buscamoda_test app php vendor/bin/phpunit -c phpunit.catalog.xml
+```
 
 Somente o Nginx publica porta no host, restrita a 127.0.0.1. Os serviços usam nomes internos fixos conforme o modelo de ambiente. O Redis é exclusivo da rede do Compose. O PHP usa o papel PostgreSQL `buscamoda`, sem privilégios administrativos. A inicialização SQL só roda em um volume vazio. Alterar senhas no arquivo depois disso exige atualizar também os papéis no banco. Evite exibir a configuração expandida, que contém segredos.
 

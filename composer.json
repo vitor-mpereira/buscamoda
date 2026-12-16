@@ -11,6 +11,7 @@
         "laravel/framework": "^13.17"
     },
     "require-dev": {
+        "fakerphp/faker": "^1.24",
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
@@ -18,10 +19,16 @@
         "phpunit/phpunit": "^12.5.12"
     },
     "autoload": {
-        "psr-4": { "App\\": "app/" }
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
     },
     "autoload-dev": {
-        "psr-4": { "Tests\\": "tests/" }
+        "psr-4": {
+            "Database\\Factories\\": "database/factories/",
+            "Tests\\": "tests/"
+        }
     },
     "scripts": {
         "post-autoload-dump": [
@@ -29,7 +36,7 @@
             "@php artisan package:discover"
         ],
         "check": [
-            "pint --test app bootstrap/app.php routes tests",
+            "pint --test app bootstrap/app.php database routes tests",
             "phpstan analyse --memory-limit=512M",
             "@php artisan test"
         ]
