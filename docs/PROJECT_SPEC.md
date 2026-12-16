@@ -625,7 +625,7 @@ Planejamento inicial para 1 desenvolvedor, 8–10 h/semana. 12 semanas (96–120
 - [x] EP03-03 — Gestão administrativa de ofertas e fotos, elegibilidade de publicação, expiração, revogação e auditoria. [Contrato administrativo](./openapi.yaml).
 - [x] EP03-04 — Importador CSV, relatório de inconsistências e reprocessamento seletivo. [Modelo e política de importação](./validation/catalog-intake.md).
 - [x] EP04-01 — Busca textual, filtros e paginação. [Contrato da API](./openapi.yaml).
-- [ ] EP04-02 — Spike de modelos: licença, dimensão, recall, latência, custo.
+- [x] EP04-02 — Experimento local de busca visual com CLIP e SigLIP 2. [Resultados, licenças e recomendação](./benchmarks/ep04-02-busca-visual.md).
 - [ ] EP04-03 — Serviço Python e EmbeddingProvider com fake/testes.
 - [ ] EP04-04 — Job de indexação e reindexação por versão.
 - [ ] EP04-05 — Consulta visual privada, status, ranking, limpeza automática.

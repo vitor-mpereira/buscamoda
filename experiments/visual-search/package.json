@@ -1,0 +1,17 @@
+{
+  "name": "buscamoda-visual-search-spike",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "fetch-artifacts": "node fetch-artifacts.mjs",
+    "bench:clip": "node --expose-gc benchmark.mjs clip",
+    "bench:siglip2": "node --expose-gc benchmark.mjs siglip2"
+  },
+  "dependencies": {
+    "onnxruntime-node": "1.31.1"
+  }
+}

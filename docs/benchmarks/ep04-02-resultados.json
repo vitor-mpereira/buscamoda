@@ -1,0 +1,424 @@
+{
+  "rounds": [
+    {
+      "order": [
+        "clip",
+        "siglip2"
+      ],
+      "clip": {
+        "model": "Xenova/clip-vit-base-patch32",
+        "revision": "6b7c523703ae26e39be4b03774966f8571c7f523",
+        "license": "MIT",
+        "graph": "onnx/vision_model_int8.onnx",
+        "sha256": "0ab0c1b3ace708e539633af1744d5a95247fe4e14d3e08ff197ef82a6cb9bd93",
+        "dimensions": 512,
+        "modelSizeMiB": 84.5,
+        "datasetRevision": "b2617bb6d3ffa2e429640350f613e3291e10b141",
+        "indexDigest": "5d96d669d1f03f979929b6173da403efe20d0b2e463ec51c32b28cf517251f23",
+        "catalogImages": 120,
+        "queryImages": 48,
+        "queryP50Ms": 73.73,
+        "queryP95Ms": 86.94,
+        "loadSessionMs": 526.33,
+        "indexingMs": 7623.47,
+        "queryCpuSecondsPer1000": 127.92,
+        "initialProcessRssMiB": 109.4,
+        "peakProcessRssMiB": 244.2,
+        "vectorBytesPerImage": 2048,
+        "metrics": {
+          "queries": 48,
+          "hits1": 31,
+          "hits5": 44,
+          "matches": 136,
+          "hitAt1": 0.6458333333333334,
+          "hitAt5": 0.9166666666666666,
+          "precisionAt5": 0.5666666666666667,
+          "recallAt5": 0.14166666666666666
+        },
+        "perClass": {
+          "Camiseta/blusa": {
+            "queries": 8,
+            "hits1": 4,
+            "hits5": 7,
+            "matches": 24,
+            "hitAt1": 0.5,
+            "hitAt5": 0.875,
+            "precisionAt5": 0.6,
+            "recallAt5": 0.15
+          },
+          "Calça": {
+            "queries": 8,
+            "hits1": 8,
+            "hits5": 8,
+            "matches": 40,
+            "hitAt1": 1,
+            "hitAt5": 1,
+            "precisionAt5": 1,
+            "recallAt5": 0.25
+          },
+          "Pulôver": {
+            "queries": 8,
+            "hits1": 4,
+            "hits5": 8,
+            "matches": 18,
+            "hitAt1": 0.5,
+            "hitAt5": 1,
+            "precisionAt5": 0.45,
+            "recallAt5": 0.1125
+          },
+          "Vestido": {
+            "queries": 8,
+            "hits1": 6,
+            "hits5": 7,
+            "matches": 23,
+            "hitAt1": 0.75,
+            "hitAt5": 0.875,
+            "precisionAt5": 0.575,
+            "recallAt5": 0.14375
+          },
+          "Casaco": {
+            "queries": 8,
+            "hits1": 5,
+            "hits5": 7,
+            "matches": 15,
+            "hitAt1": 0.625,
+            "hitAt5": 0.875,
+            "precisionAt5": 0.375,
+            "recallAt5": 0.09375
+          },
+          "Camisa": {
+            "queries": 8,
+            "hits1": 4,
+            "hits5": 7,
+            "matches": 16,
+            "hitAt1": 0.5,
+            "hitAt5": 0.875,
+            "precisionAt5": 0.4,
+            "recallAt5": 0.1
+          }
+        },
+        "environment": {
+          "node": "22.17.0",
+          "onnxruntime": "1.31.1",
+          "platform": "win32",
+          "arch": "x64",
+          "cpu": "AMD Ryzen 5 5600G with Radeon Graphics         ",
+          "logicalCpus": 12,
+          "inferenceThreads": 2
+        }
+      },
+      "siglip2": {
+        "model": "onnx-community/siglip2-base-patch16-224-ONNX",
+        "revision": "dedd1e35000301332db9d8d769b3c0f9d5af72ad",
+        "license": "Apache-2.0",
+        "graph": "onnx/vision_model_int8.onnx",
+        "sha256": "0dd31785a2713f1113ef2272472165c69d580473dae38d7b47568ac587795e70",
+        "dimensions": 768,
+        "modelSizeMiB": 90.2,
+        "datasetRevision": "b2617bb6d3ffa2e429640350f613e3291e10b141",
+        "indexDigest": "5d96d669d1f03f979929b6173da403efe20d0b2e463ec51c32b28cf517251f23",
+        "catalogImages": 120,
+        "queryImages": 48,
+        "queryP50Ms": 153.07,
+        "queryP95Ms": 253.89,
+        "loadSessionMs": 412.45,
+        "indexingMs": 23260.65,
+        "queryCpuSecondsPer1000": 329.73,
+        "initialProcessRssMiB": 109.8,
+        "peakProcessRssMiB": 267,
+        "vectorBytesPerImage": 3072,
+        "metrics": {
+          "queries": 48,
+          "hits1": 21,
+          "hits5": 45,
+          "matches": 114,
+          "hitAt1": 0.4375,
+          "hitAt5": 0.9375,
+          "precisionAt5": 0.475,
+          "recallAt5": 0.11875
+        },
+        "perClass": {
+          "Camiseta/blusa": {
+            "queries": 8,
+            "hits1": 0,
+            "hits5": 7,
+            "matches": 9,
+            "hitAt1": 0,
+            "hitAt5": 0.875,
+            "precisionAt5": 0.225,
+            "recallAt5": 0.05625
+          },
+          "Calça": {
+            "queries": 8,
+            "hits1": 8,
+            "hits5": 8,
+            "matches": 37,
+            "hitAt1": 1,
+            "hitAt5": 1,
+            "precisionAt5": 0.925,
+            "recallAt5": 0.23125
+          },
+          "Pulôver": {
+            "queries": 8,
+            "hits1": 1,
+            "hits5": 8,
+            "matches": 14,
+            "hitAt1": 0.125,
+            "hitAt5": 1,
+            "precisionAt5": 0.35,
+            "recallAt5": 0.0875
+          },
+          "Vestido": {
+            "queries": 8,
+            "hits1": 5,
+            "hits5": 7,
+            "matches": 17,
+            "hitAt1": 0.625,
+            "hitAt5": 0.875,
+            "precisionAt5": 0.425,
+            "recallAt5": 0.10625
+          },
+          "Casaco": {
+            "queries": 8,
+            "hits1": 3,
+            "hits5": 7,
+            "matches": 20,
+            "hitAt1": 0.375,
+            "hitAt5": 0.875,
+            "precisionAt5": 0.5,
+            "recallAt5": 0.125
+          },
+          "Camisa": {
+            "queries": 8,
+            "hits1": 4,
+            "hits5": 8,
+            "matches": 17,
+            "hitAt1": 0.5,
+            "hitAt5": 1,
+            "precisionAt5": 0.425,
+            "recallAt5": 0.10625
+          }
+        },
+        "environment": {
+          "node": "22.17.0",
+          "onnxruntime": "1.31.1",
+          "platform": "win32",
+          "arch": "x64",
+          "cpu": "AMD Ryzen 5 5600G with Radeon Graphics         ",
+          "logicalCpus": 12,
+          "inferenceThreads": 2
+        }
+      }
+    },
+    {
+      "order": [
+        "siglip2",
+        "clip"
+      ],
+      "clip": {
+        "model": "Xenova/clip-vit-base-patch32",
+        "revision": "6b7c523703ae26e39be4b03774966f8571c7f523",
+        "license": "MIT",
+        "graph": "onnx/vision_model_int8.onnx",
+        "sha256": "0ab0c1b3ace708e539633af1744d5a95247fe4e14d3e08ff197ef82a6cb9bd93",
+        "dimensions": 512,
+        "modelSizeMiB": 84.5,
+        "datasetRevision": "b2617bb6d3ffa2e429640350f613e3291e10b141",
+        "indexDigest": "5d96d669d1f03f979929b6173da403efe20d0b2e463ec51c32b28cf517251f23",
+        "catalogImages": 120,
+        "queryImages": 48,
+        "queryP50Ms": 44.45,
+        "queryP95Ms": 49.91,
+        "loadSessionMs": 288.8,
+        "indexingMs": 6127.67,
+        "queryCpuSecondsPer1000": 90.17,
+        "initialProcessRssMiB": 108.1,
+        "peakProcessRssMiB": 238.1,
+        "vectorBytesPerImage": 2048,
+        "metrics": {
+          "queries": 48,
+          "hits1": 31,
+          "hits5": 44,
+          "matches": 136,
+          "hitAt1": 0.6458333333333334,
+          "hitAt5": 0.9166666666666666,
+          "precisionAt5": 0.5666666666666667,
+          "recallAt5": 0.14166666666666666
+        },
+        "perClass": {
+          "Camiseta/blusa": {
+            "queries": 8,
+            "hits1": 4,
+            "hits5": 7,
+            "matches": 24,
+            "hitAt1": 0.5,
+            "hitAt5": 0.875,
+            "precisionAt5": 0.6,
+            "recallAt5": 0.15
+          },
+          "Calça": {
+            "queries": 8,
+            "hits1": 8,
+            "hits5": 8,
+            "matches": 40,
+            "hitAt1": 1,
+            "hitAt5": 1,
+            "precisionAt5": 1,
+            "recallAt5": 0.25
+          },
+          "Pulôver": {
+            "queries": 8,
+            "hits1": 4,
+            "hits5": 8,
+            "matches": 18,
+            "hitAt1": 0.5,
+            "hitAt5": 1,
+            "precisionAt5": 0.45,
+            "recallAt5": 0.1125
+          },
+          "Vestido": {
+            "queries": 8,
+            "hits1": 6,
+            "hits5": 7,
+            "matches": 23,
+            "hitAt1": 0.75,
+            "hitAt5": 0.875,
+            "precisionAt5": 0.575,
+            "recallAt5": 0.14375
+          },
+          "Casaco": {
+            "queries": 8,
+            "hits1": 5,
+            "hits5": 7,
+            "matches": 15,
+            "hitAt1": 0.625,
+            "hitAt5": 0.875,
+            "precisionAt5": 0.375,
+            "recallAt5": 0.09375
+          },
+          "Camisa": {
+            "queries": 8,
+            "hits1": 4,
+            "hits5": 7,
+            "matches": 16,
+            "hitAt1": 0.5,
+            "hitAt5": 0.875,
+            "precisionAt5": 0.4,
+            "recallAt5": 0.1
+          }
+        },
+        "environment": {
+          "node": "22.17.0",
+          "onnxruntime": "1.31.1",
+          "platform": "win32",
+          "arch": "x64",
+          "cpu": "AMD Ryzen 5 5600G with Radeon Graphics         ",
+          "logicalCpus": 12,
+          "inferenceThreads": 2
+        }
+      },
+      "siglip2": {
+        "model": "onnx-community/siglip2-base-patch16-224-ONNX",
+        "revision": "dedd1e35000301332db9d8d769b3c0f9d5af72ad",
+        "license": "Apache-2.0",
+        "graph": "onnx/vision_model_int8.onnx",
+        "sha256": "0dd31785a2713f1113ef2272472165c69d580473dae38d7b47568ac587795e70",
+        "dimensions": 768,
+        "modelSizeMiB": 90.2,
+        "datasetRevision": "b2617bb6d3ffa2e429640350f613e3291e10b141",
+        "indexDigest": "5d96d669d1f03f979929b6173da403efe20d0b2e463ec51c32b28cf517251f23",
+        "catalogImages": 120,
+        "queryImages": 48,
+        "queryP50Ms": 136.4,
+        "queryP95Ms": 154.9,
+        "loadSessionMs": 357.51,
+        "indexingMs": 17053.74,
+        "queryCpuSecondsPer1000": 267.25,
+        "initialProcessRssMiB": 108.6,
+        "peakProcessRssMiB": 267.7,
+        "vectorBytesPerImage": 3072,
+        "metrics": {
+          "queries": 48,
+          "hits1": 21,
+          "hits5": 45,
+          "matches": 114,
+          "hitAt1": 0.4375,
+          "hitAt5": 0.9375,
+          "precisionAt5": 0.475,
+          "recallAt5": 0.11875
+        },
+        "perClass": {
+          "Camiseta/blusa": {
+            "queries": 8,
+            "hits1": 0,
+            "hits5": 7,
+            "matches": 9,
+            "hitAt1": 0,
+            "hitAt5": 0.875,
+            "precisionAt5": 0.225,
+            "recallAt5": 0.05625
+          },
+          "Calça": {
+            "queries": 8,
+            "hits1": 8,
+            "hits5": 8,
+            "matches": 37,
+            "hitAt1": 1,
+            "hitAt5": 1,
+            "precisionAt5": 0.925,
+            "recallAt5": 0.23125
+          },
+          "Pulôver": {
+            "queries": 8,
+            "hits1": 1,
+            "hits5": 8,
+            "matches": 14,
+            "hitAt1": 0.125,
+            "hitAt5": 1,
+            "precisionAt5": 0.35,
+            "recallAt5": 0.0875
+          },
+          "Vestido": {
+            "queries": 8,
+            "hits1": 5,
+            "hits5": 7,
+            "matches": 17,
+            "hitAt1": 0.625,
+            "hitAt5": 0.875,
+            "precisionAt5": 0.425,
+            "recallAt5": 0.10625
+          },
+          "Casaco": {
+            "queries": 8,
+            "hits1": 3,
+            "hits5": 7,
+            "matches": 20,
+            "hitAt1": 0.375,
+            "hitAt5": 0.875,
+            "precisionAt5": 0.5,
+            "recallAt5": 0.125
+          },
+          "Camisa": {
+            "queries": 8,
+            "hits1": 4,
+            "hits5": 8,
+            "matches": 17,
+            "hitAt1": 0.5,
+            "hitAt5": 1,
+            "precisionAt5": 0.425,
+            "recallAt5": 0.10625
+          }
+        },
+        "environment": {
+          "node": "22.17.0",
+          "onnxruntime": "1.31.1",
+          "platform": "win32",
+          "arch": "x64",
+          "cpu": "AMD Ryzen 5 5600G with Radeon Graphics         ",
+          "logicalCpus": 12,
+          "inferenceThreads": 2
+        }
+      }
+    }
+  ]
+}
