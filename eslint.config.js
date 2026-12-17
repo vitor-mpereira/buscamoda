@@ -8,7 +8,14 @@ export default [
   ...vue.configs['flat/essential'],
   {
     files: ['**/*.vue'],
-    languageOptions: { parserOptions: { parser: ts.parser } },
+    languageOptions: {
+      parserOptions: { parser: ts.parser },
+      globals: {
+        document: 'readonly', window: 'readonly', fetch: 'readonly', URL: 'readonly',
+        FormData: 'readonly', File: 'readonly', Event: 'readonly',
+        HTMLDialogElement: 'readonly', HTMLInputElement: 'readonly', HTMLMetaElement: 'readonly',
+      },
+    },
     rules: { 'vue/multi-word-component-names': 'off' },
   },
 ]
