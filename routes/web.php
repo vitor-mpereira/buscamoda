@@ -4,6 +4,7 @@ use App\Modules\Catalog\Http\OfferController;
 use App\Modules\Catalog\Http\OfferImageController;
 use App\Modules\Catalog\Http\OfferReportController;
 use App\Modules\Catalog\Http\PublicCatalogController;
+use App\Modules\Catalog\Http\SitemapController;
 use App\Modules\Catalog\Import\Http\CatalogImportController;
 use App\Modules\Identity\Http\AdminSessionController;
 use App\Modules\Search\Http\FeedbackController;
@@ -12,11 +13,21 @@ use App\Modules\Supplier\Http\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Foundation', ['appName' => config('app.name')]);
+Route::inertia('/uso-e-privacidade', 'UsageGuide')->name('public.usage');
 Route::inertia('/busca', 'SearchResults')->name('search.results');
 Route::post('/feedback', FeedbackController::class)->middleware('throttle:10,1')->name('feedback.store');
 Route::get('/ofertas/{slug}', [PublicCatalogController::class, 'offer'])->name('public.offers.show');
 Route::get('/fornecedores', [PublicCatalogController::class, 'suppliers'])->name('public.suppliers.index');
 Route::get('/fornecedores/{slug}', [PublicCatalogController::class, 'supplier'])->name('public.suppliers.show');
+Route::get('/sitemap.xml', SitemapController::class)->name('public.sitemap');
+Route::get('/robots.txt', static function () {
+    $body = "User-agent: *\nDisallow:\n";
+    if (config('app.public_indexing')) {
+        $body .= 'Sitemap: '.rtrim(config()->string('app.url'), '/')."/sitemap.xml\n";
+    }
+
+    return response($body, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+});
 
 Route::post('api/v1/search/image', [VisualSearchController::class, 'store'])
     ->middleware('throttle:visual-search-upload')->block()->name('api.search.visual.store');
