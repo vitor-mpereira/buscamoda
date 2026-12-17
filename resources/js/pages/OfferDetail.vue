@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PublicLayout from '../layouts/PublicLayout.vue'
+import { recordContactClick } from '../lib/contactEvent'
 import FeedbackForm from '../components/public/FeedbackForm.vue'
 import OfferCard from '../components/search/OfferCard.vue'
 import type { OfferDetailData, SearchOffer } from '../types/search'
@@ -23,7 +24,7 @@ const location = [props.offer.supplier.neighborhood, props.offer.supplier.city, 
         <dl><div><dt>Pedido mínimo</dt><dd>{{ offer.min_order_qty ? `${offer.min_order_qty} peças` : 'Consultar' }}</dd></div><div><dt>Cor</dt><dd>{{ offer.color || 'Não informada' }}</dd></div><div><dt>Material</dt><dd>{{ offer.material || 'Não informado' }}</dd></div><div><dt>Tamanhos</dt><dd>{{ offer.size_info || 'Consultar' }}</dd></div></dl>
         <p v-if="offer.description" class="detail__description">{{ offer.description }}</p>
         <div class="supplier-box"><p>Vendido por</p><h2><a :href="`/fornecedores/${offer.supplier.slug}`">{{ offer.supplier.name }}</a></h2><span>{{ location }}</span>
-          <a v-if="offer.supplier.contact" class="contact" :href="offer.supplier.contact.url" target="_blank" rel="noopener noreferrer">{{ offer.supplier.contact.label }}</a><p v-else>Canal oficial ainda não informado.</p>
+          <a v-if="offer.supplier.contact" class="contact" :href="offer.supplier.contact.url" target="_blank" rel="noopener noreferrer" @click="recordContactClick">{{ offer.supplier.contact.label }}</a><p v-else>Canal oficial ainda não informado.</p>
         </div>
         <FeedbackForm :offer-slug="offer.slug" />
       </section>

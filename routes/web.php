@@ -1,5 +1,7 @@
 <?php
 
+use App\Modules\Analytics\Http\ContactEventController;
+use App\Modules\Analytics\Http\MetricsController;
 use App\Modules\Catalog\Http\OfferController;
 use App\Modules\Catalog\Http\OfferImageController;
 use App\Modules\Catalog\Http\OfferReportController;
@@ -14,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::inertia('/', 'Foundation', ['appName' => config('app.name')]);
 Route::inertia('/busca', 'SearchResults')->name('search.results');
 Route::post('/feedback', FeedbackController::class)->middleware('throttle:10,1')->name('feedback.store');
+Route::post('/eventos/contato', ContactEventController::class)->middleware('throttle:30,1')->name('events.contact');
 Route::get('/ofertas/{slug}', [PublicCatalogController::class, 'offer'])->name('public.offers.show');
 Route::get('/fornecedores', [PublicCatalogController::class, 'suppliers'])->name('public.suppliers.index');
 Route::get('/fornecedores/{slug}', [PublicCatalogController::class, 'supplier'])->name('public.suppliers.show');
@@ -50,6 +53,7 @@ Route::prefix('admin')->name('admin.')->middleware('cache.headers:private;no_sto
 
     Route::middleware(['auth', 'can:access-admin'])->group(function () use ($offerRoutes, $importRoutes): void {
         Route::redirect('/', '/admin/suppliers');
+        Route::get('metrics', MetricsController::class)->name('metrics.index');
         Route::resource('suppliers', SupplierController::class)->except('edit');
         Route::patch('suppliers/{supplier}/authorization', [SupplierController::class, 'authorization'])->name('suppliers.authorization');
         $offerRoutes(false);

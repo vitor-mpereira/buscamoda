@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Http;
 
+use App\Modules\Analytics\Actions\RecordEvent;
 use App\Modules\Catalog\Actions\OfferPublication;
 use App\Modules\Catalog\Models\Offer;
 use App\Modules\Catalog\Models\OfferImage;
@@ -16,7 +17,7 @@ final class PublicCatalogController
 {
     public function __construct(private OfferPublication $publication) {}
 
-    public function offer(string $slug): Response
+    public function offer(string $slug, Request $request, RecordEvent $events): Response
     {
         $offer = $this->publication->eligible(now())->where('slug', $slug)
             ->with(['category:id,slug,name', 'supplier:id,slug,name,description,city,state,neighborhood,contact_type,official_contact',
@@ -24,6 +25,10 @@ final class PublicCatalogController
         $related = $this->publication->eligible(now())->where('category_id', $offer->category_id)->where('offers.id', '<>', $offer->id)
             ->with(['category:id,slug,name', 'supplier:id,slug,name,city,state,neighborhood',
                 'images' => fn ($query) => $query->where('authorized_at', '<=', now())->limit(1)])->limit(4)->get();
+
+        if (! $request->isMethod('HEAD') && $request->header('Purpose') !== 'prefetch' && $request->header('Sec-Purpose') !== 'prefetch') {
+            $events->record('offer_viewed');
+        }
 
         return Inertia::render('OfferDetail', ['offer' => $this->offerData($offer, true), 'related' => $related->map(fn (Offer $item) => $this->offerData($item))->all()]);
     }

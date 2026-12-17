@@ -2,6 +2,7 @@
 
 namespace App\Modules\Search\Http;
 
+use App\Modules\Analytics\Actions\RecordEvent;
 use App\Modules\Search\Actions\RankVisualSearch;
 use App\Modules\Search\Actions\StartVisualSearch;
 use App\Modules\Search\Models\VisualSearch;
@@ -13,7 +14,7 @@ final class VisualSearchController
 {
     private const SESSION_KEY = 'visual_search_owner';
 
-    public function store(StartVisualSearchRequest $request, StartVisualSearch $start): JsonResponse
+    public function store(StartVisualSearchRequest $request, StartVisualSearch $start, RecordEvent $events): JsonResponse
     {
         $image = $request->file('image');
         abort_unless($image instanceof UploadedFile, 422);
@@ -28,16 +29,21 @@ final class VisualSearchController
             return $this->json(['message' => 'Aguarde uma das buscas em andamento antes de enviar outra imagem.'], 429);
         }
 
+        $events->record('search_submitted', 'image', deduplicationId: $search->id);
+        if ($search->status === 'failed') {
+            $events->record('search_failed', 'image', failureCode: 'startup_error', deduplicationId: $search->id);
+        }
+
         return $this->json(['data' => $this->status($search)], 202)
             ->header('Location', route('api.search.visual.show', ['id' => $search->id], absolute: false));
     }
 
-    public function show(VisualSearchResultsRequest $request, string $id, RankVisualSearch $rank): JsonResponse
+    public function show(VisualSearchResultsRequest $request, string $id, RankVisualSearch $rank, RecordEvent $events): JsonResponse
     {
         $owner = $request->session()->get(self::SESSION_KEY);
         $search = is_string($owner)
             ? VisualSearch::query()->where('owner_hash', hash('sha256', $owner))
-                ->find($id, ['id', 'status', 'expires_at', 'model_key', 'model_version'])
+                ->find($id, ['id', 'status', 'expires_at', 'model_key', 'model_version', 'created_at'])
             : null;
 
         if ($search === null) {
@@ -59,6 +65,9 @@ final class VisualSearchController
         /** @var array<string, mixed> $criteria */
         $criteria = $request->validated();
         $results = $rank->rank($search, $criteria);
+        if ($results->currentPage() === 1) {
+            $events->record('search_completed', 'image', (int) $search->created_at->diffInMilliseconds(now()), $results->total(), deduplicationId: $id);
+        }
 
         $data['offers'] = SearchOfferResource::collection($results->getCollection())->resolve($request);
         if ($results->total() === 0) {
