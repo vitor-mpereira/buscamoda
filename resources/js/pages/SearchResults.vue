@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import ImageSearchDialog from '../components/public/ImageSearchDialog.vue'
+import FeedbackForm from '../components/public/FeedbackForm.vue'
 import FilterPanel from '../components/search/FilterPanel.vue'
 import FilterDrawer from '../components/search/FilterDrawer.vue'
 import OfferCard from '../components/search/OfferCard.vue'
@@ -119,6 +120,7 @@ onMounted(load)
             <button type="button" :disabled="meta.page >= meta.last_page" @click="page(meta.page + 1)">Próxima</button>
           </nav>
         </template>
+        <FeedbackForm v-if="state === 'loaded'" />
       </section>
     </div>
     <FilterDrawer id="mobile-filters" :open="filtersOpen" :query="query" @close="filtersOpen = false" />

@@ -2,15 +2,18 @@
 
 use App\Modules\Catalog\Http\OfferController;
 use App\Modules\Catalog\Http\OfferImageController;
+use App\Modules\Catalog\Http\OfferReportController;
 use App\Modules\Catalog\Http\PublicCatalogController;
 use App\Modules\Catalog\Import\Http\CatalogImportController;
 use App\Modules\Identity\Http\AdminSessionController;
+use App\Modules\Search\Http\FeedbackController;
 use App\Modules\Search\Http\VisualSearchController;
 use App\Modules\Supplier\Http\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Foundation', ['appName' => config('app.name')]);
 Route::inertia('/busca', 'SearchResults')->name('search.results');
+Route::post('/feedback', FeedbackController::class)->middleware('throttle:10,1')->name('feedback.store');
 Route::get('/ofertas/{slug}', [PublicCatalogController::class, 'offer'])->name('public.offers.show');
 Route::get('/fornecedores', [PublicCatalogController::class, 'suppliers'])->name('public.suppliers.index');
 Route::get('/fornecedores/{slug}', [PublicCatalogController::class, 'supplier'])->name('public.suppliers.show');
@@ -50,6 +53,8 @@ Route::prefix('admin')->name('admin.')->middleware('cache.headers:private;no_sto
         Route::resource('suppliers', SupplierController::class)->except('edit');
         Route::patch('suppliers/{supplier}/authorization', [SupplierController::class, 'authorization'])->name('suppliers.authorization');
         $offerRoutes(false);
+        Route::get('reports', [OfferReportController::class, 'index'])->name('reports.index');
+        Route::patch('reports/{report}', [OfferReportController::class, 'update'])->whereNumber('report')->name('reports.update');
         Route::get('imports/modelo', [CatalogImportController::class, 'template'])->name('imports.template');
         $importRoutes();
     });

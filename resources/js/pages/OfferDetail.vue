@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PublicLayout from '../layouts/PublicLayout.vue'
+import FeedbackForm from '../components/public/FeedbackForm.vue'
 import OfferCard from '../components/search/OfferCard.vue'
 import type { OfferDetailData, SearchOffer } from '../types/search'
 
@@ -24,6 +25,7 @@ const location = [props.offer.supplier.neighborhood, props.offer.supplier.city, 
         <div class="supplier-box"><p>Vendido por</p><h2><a :href="`/fornecedores/${offer.supplier.slug}`">{{ offer.supplier.name }}</a></h2><span>{{ location }}</span>
           <a v-if="offer.supplier.contact" class="contact" :href="offer.supplier.contact.url" target="_blank" rel="noopener noreferrer">{{ offer.supplier.contact.label }}</a><p v-else>Canal oficial ainda não informado.</p>
         </div>
+        <FeedbackForm :offer-slug="offer.slug" />
       </section>
     </article>
     <section v-if="related.length" class="related"><h2>Ofertas semelhantes</h2><div><OfferCard v-for="item in related" :key="item.id" :offer="item" /></div></section>
