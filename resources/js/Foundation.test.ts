@@ -14,7 +14,8 @@ it('mantém a busca e a navegação pública acessíveis', () => {
     expect(search?.querySelector('button[aria-label="Pesquisar por foto"]')).not.toBeNull()
     expect(search?.querySelector('button[type="submit"]')).not.toBeNull()
     expect(root.querySelector('nav [aria-current="page"]')?.getAttribute('href')).toBe('/')
-    expect(root.querySelectorAll('nav [aria-disabled="true"]')).toHaveLength(6)
+    expect(root.querySelector('nav a[href="/fornecedores"]')).not.toBeNull()
+    expect(root.querySelectorAll('nav [aria-disabled="true"]')).toHaveLength(5)
     expect(root.querySelector('a[href="#conteudo"]')?.textContent).toBe('Ir para o conteúdo')
     expect(root.querySelector('main')?.id).toBe('conteudo')
   } finally {

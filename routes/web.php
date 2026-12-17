@@ -2,6 +2,7 @@
 
 use App\Modules\Catalog\Http\OfferController;
 use App\Modules\Catalog\Http\OfferImageController;
+use App\Modules\Catalog\Http\PublicCatalogController;
 use App\Modules\Catalog\Import\Http\CatalogImportController;
 use App\Modules\Identity\Http\AdminSessionController;
 use App\Modules\Search\Http\VisualSearchController;
@@ -10,6 +11,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Foundation', ['appName' => config('app.name')]);
 Route::inertia('/busca', 'SearchResults')->name('search.results');
+Route::get('/ofertas/{slug}', [PublicCatalogController::class, 'offer'])->name('public.offers.show');
+Route::get('/fornecedores', [PublicCatalogController::class, 'suppliers'])->name('public.suppliers.index');
+Route::get('/fornecedores/{slug}', [PublicCatalogController::class, 'supplier'])->name('public.suppliers.show');
 
 Route::post('api/v1/search/image', [VisualSearchController::class, 'store'])
     ->middleware('throttle:visual-search-upload')->block()->name('api.search.visual.store');

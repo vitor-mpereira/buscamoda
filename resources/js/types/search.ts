@@ -13,6 +13,25 @@ export interface SearchOffer {
   supplier: { slug: string, name: string, city: string, state: string, neighborhood: string | null }
 }
 
+export interface PublicSupplier {
+  slug: string
+  name: string
+  description: string | null
+  city: string
+  state: string
+  neighborhood: string | null
+  offers_count: number | null
+  contact?: { label: string, url: string } | null
+}
+
+export interface OfferDetailData extends SearchOffer {
+  description: string | null
+  color: string | null
+  material: string | null
+  size_info: string | null
+  supplier: PublicSupplier
+}
+
 export interface SearchResponse {
   data: SearchOffer[] | { id: string, status: string, offers?: SearchOffer[], fallback?: { message: string, search_url: string } }
   meta?: { page: number, per_page: number, total: number, last_page: number }
