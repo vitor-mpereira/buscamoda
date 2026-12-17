@@ -2,13 +2,38 @@
 
 namespace Tests\Integration;
 
+use App\Models\User;
 use App\Modules\Catalog\Models\Offer;
 use App\Modules\Catalog\Models\OfferImage;
 use App\Modules\Supplier\Models\Supplier;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 
 class PublicCatalogTest extends PostgresTestCase
 {
+    public function test_feedback_and_moderation_preserve_offer_publication(): void
+    {
+        $offer = $this->offer();
+        $draft = $this->offer(offer: ['status' => 'draft']);
+        $this->postJson('/feedback', ['type' => 'search', 'useful' => false])->assertCreated();
+        $this->assertDatabaseHas('feedback', ['type' => 'search', 'useful' => false, 'moderation_status' => null]);
+
+        $report = ['type' => 'offer_report', 'reason_code' => 'price'];
+        $this->postJson('/feedback', $report + ['offer_slug' => $draft->slug])->assertNotFound();
+        $this->postJson('/feedback', $report + ['offer_slug' => $offer->slug])->assertCreated();
+
+        $id = DB::table('feedback')->where('offer_id', $offer->id)->value('id');
+        $this->assertDatabaseHas('feedback', ['id' => $id, 'moderation_status' => 'pending']);
+        $this->patchJson('/admin/reports/'.$id, ['status' => 'reviewed'])->assertUnauthorized();
+        $admin = User::create(['name' => 'Admin', 'email' => 'moderacao@example.test', 'password' => 'senha-ficticia-de-teste']);
+        $admin->forceFill(['role' => 'admin'])->save();
+        $this->actingAs($admin)->withoutVite()->get('/admin/reports')->assertOk()->assertSee($offer->title);
+        $this->patch('/admin/reports/'.$id, ['status' => 'reviewed'])->assertRedirect('/admin/reports');
+        $this->assertDatabaseHas('feedback', ['id' => $id, 'moderation_status' => 'reviewed']);
+        $this->assertDatabaseHas('audit_logs', ['entity_id' => $id, 'action' => 'offer_report.moderated']);
+        $this->assertDatabaseHas('offers', ['id' => $offer->id, 'status' => 'published']);
+    }
+
     private function offer(array $supplier = [], array $offer = []): Offer
     {
         $supplierModel = Supplier::factory()->create($supplier + [
