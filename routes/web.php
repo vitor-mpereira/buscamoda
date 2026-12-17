@@ -9,6 +9,7 @@ use App\Modules\Supplier\Http\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Foundation', ['appName' => config('app.name')]);
+Route::inertia('/busca', 'SearchResults')->name('search.results');
 
 Route::post('api/v1/search/image', [VisualSearchController::class, 'store'])
     ->middleware('throttle:visual-search-upload')->block()->name('api.search.visual.store');

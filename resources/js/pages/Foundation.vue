@@ -15,7 +15,7 @@ const imageSearchOpen = ref(false)
         <h1 id="home-title">Encontre a peça que sua loja procura</h1>
         <p>Pesquise por descrição ou use uma foto para comparar modelos e condições diretamente com fornecedores.</p>
         <div class="hero__actions">
-          <form action="/api/v1/search" method="get" role="search" aria-label="Busca principal">
+          <form action="/busca" method="get" role="search" aria-label="Busca principal">
             <label for="home-search">O que você procura?</label>
             <div>
               <input id="home-search" name="q" type="search" maxlength="120" placeholder="Ex.: regata de linho bege">

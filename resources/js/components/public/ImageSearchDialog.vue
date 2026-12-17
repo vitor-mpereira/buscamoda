@@ -67,6 +67,7 @@ async function poll(location: string, delay = 1000): Promise<void> {
         status.value = 'failed'
       } else if (body.data?.status === 'completed') {
         status.value = 'completed'
+        window.location.assign(`/busca?visual=${encodeURIComponent(body.data.id)}`)
       } else {
         await poll(location, Math.min(delay + 1000, 3000))
       }

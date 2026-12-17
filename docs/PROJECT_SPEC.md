@@ -632,7 +632,7 @@ Planejamento inicial para 1 desenvolvedor, 8–10 h/semana. 12 semanas (96–120
 - [x] EP04-05 — Consulta visual privada por sessão, ranking paginado e limpeza automática da foto e do vetor. [Contrato da API](./openapi.yaml).
 - [ ] EP04-06 — Benchmark rotulado, avaliação e fallback. Protocolo, avaliador offline e contrato de fallback implementados; execução com 50–100 fotos reais autorizadas continua pendente.
 - [x] EP05-01 — Home pública, busca textual e modal acessível com validação, preview, envio e acompanhamento da busca visual.
-- [ ] EP05-02 — Página de resultados desktop conforme mockup, estados.
+- [x] EP05-02 — Página de resultados desktop conforme mockup, com filtros, ordenação, cards, paginação e estados de carregamento, vazio, processamento, expiração e erro.
 - [ ] EP05-03 — Mobile/drawer, acessibilidade, teste visual.
 - [ ] EP05-04 — Oferta, fornecedor, diretório e contato.
 - [ ] EP06-01 — Feedback e denúncias, moderação.
