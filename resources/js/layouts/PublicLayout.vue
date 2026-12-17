@@ -9,7 +9,7 @@ const navigation = [
   { label: 'Conjuntos' },
   { label: 'Calças' },
   { label: 'Moda fitness' },
-  { label: 'Fornecedores' },
+  { label: 'Fornecedores', href: '/fornecedores' },
 ]
 
 defineProps<{ currentHref: string }>()
