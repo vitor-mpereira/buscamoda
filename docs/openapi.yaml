@@ -98,7 +98,7 @@ paths:
   /search/{id}:
     get:
       summary: Consultar status e ofertas de uma busca visual da sessão atual
-      description: A busca usa a distância cosseno da foto elegível mais próxima de cada oferta. O campo offers e a paginação aparecem somente quando a busca está concluída.
+      description: A busca usa a distância cosseno da foto elegível mais próxima de cada oferta. O campo offers e a paginação aparecem somente quando a busca está concluída. Falhas e resultados vazios incluem um fallback explícito para a busca textual.
       parameters:
         - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: 'category[]', in: query, schema: { type: array, maxItems: 20, items: { type: string } } }
@@ -606,6 +606,13 @@ components:
             offers:
               type: array
               items: { $ref: '#/components/schemas/SearchOffer' }
+            fallback:
+              type: object
+              required: [type, message, search_url]
+              properties:
+                type: { const: text_search }
+                message: { type: string }
+                search_url: { type: string }
         meta:
           type: object
           required: [page, per_page, total, last_page]

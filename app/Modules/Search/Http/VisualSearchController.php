@@ -49,6 +49,10 @@ final class VisualSearchController
 
         $data = $this->status($search);
         if ($search->status !== 'completed') {
+            if ($search->status === 'failed') {
+                $data['fallback'] = $this->textFallback('Não foi possível analisar a imagem. Tente buscar pela descrição da peça.');
+            }
+
             return $this->json(['data' => $data]);
         }
 
@@ -56,8 +60,13 @@ final class VisualSearchController
         $criteria = $request->validated();
         $results = $rank->rank($search, $criteria);
 
+        $data['offers'] = SearchOfferResource::collection($results->getCollection())->resolve($request);
+        if ($results->total() === 0) {
+            $data['fallback'] = $this->textFallback('Nenhuma oferta semelhante foi encontrada. Tente buscar pela descrição da peça.');
+        }
+
         return $this->json([
-            'data' => $data + ['offers' => SearchOfferResource::collection($results->getCollection())->resolve($request)],
+            'data' => $data,
             'meta' => ['page' => $results->currentPage(), 'per_page' => $results->perPage(), 'total' => $results->total(), 'last_page' => $results->lastPage()],
             'links' => ['first' => $results->url(1), 'last' => $results->url($results->lastPage()), 'prev' => $results->previousPageUrl(), 'next' => $results->nextPageUrl()],
         ]);
@@ -67,6 +76,12 @@ final class VisualSearchController
     private function status(VisualSearch $search, ?string $status = null): array
     {
         return ['id' => $search->id, 'status' => $status ?? $search->status, 'expires_at' => $search->expires_at->toISOString()];
+    }
+
+    /** @return array{type: string, message: string, search_url: string} */
+    private function textFallback(string $message): array
+    {
+        return ['type' => 'text_search', 'message' => $message, 'search_url' => route('api.search.text', absolute: false)];
     }
 
     /** @param array<string, mixed> $data */

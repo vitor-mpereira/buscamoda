@@ -153,7 +153,21 @@ class VisualSearchTest extends PostgresTestCase
             $job->failed();
         }
 
-        $this->getJson('/api/v1/search/'.$id)->assertOk()->assertJsonPath('data.status', 'failed')->assertJsonMissingPath('data.offers');
+        $this->getJson('/api/v1/search/'.$id)->assertOk()->assertJsonPath('data.status', 'failed')
+            ->assertJsonPath('data.fallback.type', 'text_search')->assertJsonPath('data.fallback.search_url', '/api/v1/search')
+            ->assertJsonMissingPath('data.offers');
         $this->getJson('/api/v1/search')->assertOk();
+    }
+
+    public function test_completed_search_without_matches_suggests_text_fallback(): void
+    {
+        $id = $this->upload()->assertAccepted()->json('data.id');
+        VisualSearch::query()->whereKey($id)->update([
+            'status' => 'completed', 'vector' => json_encode($this->vector(1, 0)),
+        ]);
+
+        $this->getJson('/api/v1/search/'.$id)->assertOk()->assertJsonPath('data.status', 'completed')
+            ->assertJsonCount(0, 'data.offers')->assertJsonPath('data.fallback.type', 'text_search')
+            ->assertJsonPath('data.fallback.search_url', '/api/v1/search')->assertJsonPath('meta.total', 0);
     }
 }

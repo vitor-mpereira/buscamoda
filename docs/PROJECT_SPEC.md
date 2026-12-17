@@ -630,7 +630,7 @@ Planejamento inicial para 1 desenvolvedor, 8–10 h/semana. 12 semanas (96–120
 - [x] EP04-03 — Serviço privado SigLIP 2 INT8 em CPU e `EmbeddingProvider` com fake/testes. [Configuração e contrato interno](../services/vision/README.md).
 - [x] EP04-04 — Indexação de fotos elegíveis no pgvector, reindexação por versão e novas tentativas no Redis. [Operação do worker](../services/vision/README.md#indexação-do-catálogo).
 - [x] EP04-05 — Consulta visual privada por sessão, ranking paginado e limpeza automática da foto e do vetor. [Contrato da API](./openapi.yaml).
-- [ ] EP04-06 — Benchmark rotulado, avaliação e fallback.
+- [ ] EP04-06 — Benchmark rotulado, avaliação e fallback. Protocolo, avaliador offline e contrato de fallback implementados; execução com 50–100 fotos reais autorizadas continua pendente.
 - [ ] EP05-01 — Home e modal de upload.
 - [ ] EP05-02 — Página de resultados desktop conforme mockup, estados.
 - [ ] EP05-03 — Mobile/drawer, acessibilidade, teste visual.
