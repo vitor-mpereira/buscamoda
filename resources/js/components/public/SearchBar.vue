@@ -1,28 +1,31 @@
+<script setup lang="ts">
+defineEmits<{ openImageSearch: [] }>()
+</script>
+
 <template>
-  <div class="search" role="search" aria-label="Busca do catálogo">
+  <form class="search" role="search" aria-label="Busca do catálogo" action="/api/v1/search" method="get">
     <div class="search__controls">
       <input
+        name="q"
         type="search"
         aria-label="Buscar peças, modelos ou fornecedores"
-        aria-describedby="catalog-search-status"
-        placeholder="Buscar no catálogo"
-        disabled
+        placeholder="Buscar peças, modelos ou fornecedores"
+        maxlength="120"
       >
-      <button type="button" aria-label="Pesquisar por foto" aria-describedby="catalog-search-status" disabled>
+      <button type="button" aria-label="Pesquisar por foto" @click="$emit('openImageSearch')">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
           <path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z" stroke-linejoin="round"/>
           <circle cx="12" cy="13" r="3.5"/>
         </svg>
       </button>
-      <button class="search__submit" type="button" aria-label="Buscar" aria-describedby="catalog-search-status" disabled>
+      <button class="search__submit" type="submit" aria-label="Buscar">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="10.5" cy="10.5" r="7"/>
           <path d="m16 16 5 5" stroke-linecap="round"/>
         </svg>
       </button>
     </div>
-    <p id="catalog-search-status">Busca por texto e foto em breve</p>
-  </div>
+  </form>
 </template>
 
 <style scoped>
@@ -59,11 +62,6 @@
   border-inline-start: 1px solid var(--color-border);
 }
 
-.search :disabled {
-  cursor: not-allowed;
-  opacity: 1;
-}
-
 .search button svg {
   inline-size: var(--space-6);
   block-size: var(--space-6);
@@ -71,12 +69,10 @@
 
 .search button.search__submit {
   color: var(--color-surface);
-  background: color-mix(in srgb, var(--color-primary), var(--color-muted) 26%);
+  background: var(--color-primary);
 }
 
-.search p {
-  margin-block-start: var(--space-1);
-  font-size: .8125rem;
-  color: var(--color-muted);
+.search button.search__submit:hover {
+  background: var(--color-primary-hover);
 }
 </style>

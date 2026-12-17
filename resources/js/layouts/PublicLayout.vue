@@ -13,12 +13,13 @@ const navigation = [
 ]
 
 defineProps<{ currentHref: string }>()
+defineEmits<{ openImageSearch: [] }>()
 </script>
 
 <template>
   <div class="public-layout">
     <a class="public-layout__skip" href="#conteudo">Ir para o conteúdo</a>
-    <AppHeader />
+    <AppHeader @open-image-search="$emit('openImageSearch')" />
     <CategoryNav :items="navigation" :current-href="currentHref" />
     <main id="conteudo" class="public-layout__main" tabindex="-1">
       <slot />

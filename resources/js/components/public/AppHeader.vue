@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import brand from './brand.svg'
 import SearchBar from './SearchBar.vue'
+
+defineEmits<{ openImageSearch: [] }>()
 </script>
 
 <template>
@@ -9,7 +11,7 @@ import SearchBar from './SearchBar.vue'
       <a class="app-header__brand" href="/">
         <img :src="brand" width="254" height="52" alt="BuscaModa Atacado">
       </a>
-      <SearchBar />
+      <SearchBar @open-image-search="$emit('openImageSearch')" />
     </div>
   </header>
 </template>
