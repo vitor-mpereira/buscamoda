@@ -29,6 +29,38 @@ class PublicCatalogTest extends PostgresTestCase
             ->assertOk()->assertSee('100,0% das avaliações')->assertSee('1 de 1');
     }
 
+    public function test_public_seo_excludes_search_and_ineligible_catalog_entries(): void
+    {
+        $this->withoutVite();
+        $visible = $this->offer(offer: ['title' => 'Regata do catálogo']);
+        $expired = $this->offer(offer: ['expires_at' => now()->subDay()]);
+        config(['app.public_indexing' => false, 'app.url' => 'https://catalogo.example.test']);
+        $this->get('/robots.txt')->assertOk()->assertDontSee('Sitemap:');
+        $this->get('/sitemap.xml')->assertNotFound();
+        $this->get('/ofertas/'.$visible->slug)->assertOk()->assertSee('content="noindex"', false);
+
+        config(['app.public_indexing' => true]);
+        $this->get('/robots.txt')->assertOk()
+            ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
+            ->assertSee('Sitemap: https://catalogo.example.test/sitemap.xml');
+        $offerUrl = 'https://catalogo.example.test/ofertas/'.$visible->slug;
+        $this->get('/ofertas/'.$visible->slug)->assertOk()
+            ->assertSee('<h1>Regata do catálogo</h1>', false)
+            ->assertSee('content="index, follow"', false)
+            ->assertSee('rel="canonical" href="'.$offerUrl.'"', false);
+        $this->get('/fornecedores/'.$visible->supplier->slug)->assertOk()
+            ->assertSee('<main id="catalog-initial">', false)
+            ->assertSee('>Regata do catálogo</a>', false);
+        $this->get('/busca?q=consulta')->assertOk()->assertSee('content="noindex"', false)
+            ->assertHeader('X-Robots-Tag', 'noindex')->assertHeader('Referrer-Policy', 'no-referrer');
+        $this->get('/sitemap.xml')->assertOk()
+            ->assertSee($offerUrl)
+            ->assertSee('https://catalogo.example.test/fornecedores/'.$visible->supplier->slug)
+            ->assertDontSee($expired->slug)
+            ->assertDontSee($expired->supplier->slug)
+            ->assertDontSee('/busca');
+    }
+
     public function test_feedback_and_moderation_preserve_offer_publication(): void
     {
         $offer = $this->offer();

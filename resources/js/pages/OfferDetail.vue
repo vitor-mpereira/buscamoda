@@ -15,7 +15,7 @@ const location = [props.offer.supplier.neighborhood, props.offer.supplier.city, 
     <nav class="breadcrumb" aria-label="Navegação estrutural"><a href="/">Início</a><span>/</span><a href="/busca">Ofertas</a><span>/</span><span aria-current="page">{{ offer.title }}</span></nav>
     <article class="detail">
       <section class="gallery" aria-label="Fotos da oferta">
-        <img v-for="image in offer.images" :key="image.url" :src="image.url" :alt="image.alt">
+        <img v-for="(image, index) in offer.images" :key="image.url" :src="image.url" :alt="image.alt" :loading="index === 0 ? 'eager' : 'lazy'" decoding="async">
       </section>
       <section class="detail__info">
         <p class="detail__category">{{ offer.category.name }}</p><h1>{{ offer.title }}</h1>

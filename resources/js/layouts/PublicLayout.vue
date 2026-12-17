@@ -24,6 +24,9 @@ defineEmits<{ openImageSearch: [] }>()
     <main id="conteudo" class="public-layout__main" tabindex="-1">
       <slot />
     </main>
+    <footer class="public-layout__footer">
+      <a href="/uso-e-privacidade">Uso e privacidade</a>
+    </footer>
   </div>
 </template>
 
@@ -52,7 +55,7 @@ defineEmits<{ openImageSearch: [] }>()
   clip-path: inset(50%);
 }
 
-.public-layout__main {
+.public-layout__main, .public-layout__footer {
   max-inline-size: var(--container-max);
   margin-inline: auto;
   padding: var(--space-8) var(--page-gutter);
