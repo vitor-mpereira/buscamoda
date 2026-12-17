@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ResponseHeaders;
 use App\Modules\Catalog\Console\ExpireOffers;
 use App\Modules\Catalog\Console\PurgeOfferMedia;
 use App\Modules\Identity\Console\CreateAdministrator;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands([CreateAdministrator::class, ExpireOffers::class, PurgeOfferMedia::class, QueueImageIndexing::class, PurgeVisualSearches::class])
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(ResponseHeaders::class);
         $middleware->web(append: [InertiaMiddleware::class]);
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->redirectUsersTo(fn () => route('admin.suppliers.index'));

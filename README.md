@@ -62,6 +62,18 @@ docker compose exec -T app php artisan db:seed
 docker compose exec -T app php artisan db:seed --class=CatalogDemoSeeder
 ```
 
+### Indexação pública
+
+Em instalações públicas, configure `APP_URL` com a origem do site. Ative `PUBLIC_INDEXING=true` apenas quando estiver pronto para divulgar as páginas de ofertas e fornecedores elegíveis. Nesse modo, o sitemap fica em `/sitemap.xml`. Em desenvolvimento, mantenha o valor padrão `false`.
+
+Após ativar a configuração, confira no domínio público se `/robots.txt` anuncia o sitemap com a origem HTTPS correta, se `/sitemap.xml` só lista páginas vigentes e se `/busca` responde com `X-Robots-Tag: noindex`. Confira também no HTML inicial de uma oferta se a URL canônica usa a mesma origem.
+
+Para automatizar a checagem em homologação, use os slugs de uma oferta pública vigente e do seu fornecedor:
+
+```bash
+node experiments/check-indexing.mjs https://catalogo.example.test slug-da-oferta slug-do-fornecedor
+```
+
 ### Administração
 
 Aplique as migrations e crie uma conta administrativa pelo terminal interativo. A senha é digitada sem eco, deve ter pelo menos 16 caracteres e pode ter até 72 bytes. O comando recusa um e-mail já cadastrado e não há conta administrativa no seed.

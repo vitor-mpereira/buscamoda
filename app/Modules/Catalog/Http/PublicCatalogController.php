@@ -9,6 +9,7 @@ use App\Modules\Search\Http\SearchOfferResource;
 use App\Modules\Supplier\Models\Supplier;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -25,7 +26,15 @@ final class PublicCatalogController
             ->with(['category:id,slug,name', 'supplier:id,slug,name,city,state,neighborhood',
                 'images' => fn ($query) => $query->where('authorized_at', '<=', now())->limit(1)])->limit(4)->get();
 
-        return Inertia::render('OfferDetail', ['offer' => $this->offerData($offer, true), 'related' => $related->map(fn (Offer $item) => $this->offerData($item))->all()]);
+        $detail = $this->offerData($offer, true);
+
+        return Inertia::render('OfferDetail', ['offer' => $detail, 'related' => $related->map(fn (Offer $item) => $this->offerData($item))->all()])
+            ->withViewData([
+                'catalogOffer' => $detail,
+                'pageTitle' => $offer->title.' | '.config('app.name'),
+                'pageDescription' => Str::limit(Str::squish(strip_tags($offer->description ?: $offer->title)), 160),
+                'canonical' => rtrim(config()->string('app.url'), '/').route('public.offers.show', ['slug' => $offer->slug], false),
+            ]);
     }
 
     public function suppliers(Request $request): Response
@@ -53,7 +62,17 @@ final class PublicCatalogController
                 'images' => fn ($query) => $query->where('authorized_at', '<=', now())->limit(1)])->orderByDesc('last_confirmed_at')->get();
         abort_if($offers->isEmpty(), 404);
 
-        return Inertia::render('SupplierDetail', ['supplier' => $this->supplierData($supplier, true), 'offers' => $offers->map(fn (Offer $offer) => $this->offerData($offer))->all()]);
+        $profile = $this->supplierData($supplier, true);
+        $publicOffers = $offers->map(fn (Offer $offer) => $this->offerData($offer))->all();
+
+        return Inertia::render('SupplierDetail', ['supplier' => $profile, 'offers' => $publicOffers])
+            ->withViewData([
+                'catalogSupplier' => $profile,
+                'catalogOffers' => $publicOffers,
+                'pageTitle' => $supplier->name.' | '.config('app.name'),
+                'pageDescription' => Str::limit(Str::squish(strip_tags($supplier->description ?: 'Ofertas vigentes de '.$supplier->name)), 160),
+                'canonical' => rtrim(config()->string('app.url'), '/').route('public.suppliers.show', ['slug' => $supplier->slug], false),
+            ]);
     }
 
     /** @return array<string, mixed> */
