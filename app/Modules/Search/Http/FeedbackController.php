@@ -2,6 +2,7 @@
 
 namespace App\Modules\Search\Http;
 
+use App\Modules\Analytics\Actions\RecordEvent;
 use App\Modules\Catalog\Actions\OfferPublication;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -10,7 +11,7 @@ use Illuminate\Validation\Rule;
 
 final class FeedbackController
 {
-    public function __invoke(Request $request, OfferPublication $publication): JsonResponse
+    public function __invoke(Request $request, OfferPublication $publication, RecordEvent $events): JsonResponse
     {
         $data = $request->validate([
             'type' => ['required', Rule::in(['search', 'offer_report'])],
@@ -35,6 +36,8 @@ final class FeedbackController
             'created_at' => $now,
             'updated_at' => $now,
         ]);
+
+        $events->record($isReport ? 'offer_reported' : 'search_feedback_submitted');
 
         return response()->json(['accepted' => true], 201);
     }

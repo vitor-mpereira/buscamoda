@@ -169,5 +169,8 @@ class VisualSearchTest extends PostgresTestCase
         $this->getJson('/api/v1/search/'.$id)->assertOk()->assertJsonPath('data.status', 'completed')
             ->assertJsonCount(0, 'data.offers')->assertJsonPath('data.fallback.type', 'text_search')
             ->assertJsonPath('data.fallback.search_url', '/api/v1/search')->assertJsonPath('meta.total', 0);
+        $this->getJson('/api/v1/search/'.$id)->assertOk();
+        $this->assertDatabaseCount('analytics_events', 2);
+        $this->assertDatabaseHas('analytics_events', ['event' => 'search_completed', 'search_type' => 'image', 'result_count' => 0]);
     }
 }

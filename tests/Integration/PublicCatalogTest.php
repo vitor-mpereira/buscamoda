@@ -11,6 +11,24 @@ use Inertia\Testing\AssertableInertia;
 
 class PublicCatalogTest extends PostgresTestCase
 {
+    public function test_metrics_show_aggregate_activity_only_to_admins(): void
+    {
+        $offer = $this->offer();
+        $this->getJson('/api/v1/search')->assertOk();
+        $this->getJson('/api/v1/search?page=2')->assertOk();
+        $this->get('/ofertas/'.$offer->slug)->assertOk();
+        $this->post('/eventos/contato')->assertNoContent();
+        $this->postJson('/feedback', ['type' => 'search', 'useful' => true])->assertCreated();
+        $this->assertDatabaseCount('analytics_events', 5);
+        $this->assertDatabaseHas('analytics_events', ['event' => 'search_completed', 'search_type' => 'text', 'result_count' => 1]);
+        $this->getJson('/admin/metrics')->assertUnauthorized();
+
+        $admin = User::create(['name' => 'Admin', 'email' => 'metricas@example.test', 'password' => 'senha-ficticia-de-teste']);
+        $admin->forceFill(['role' => 'admin'])->save();
+        $this->actingAs($admin)->withoutVite()->get('/admin/metrics')
+            ->assertOk()->assertSee('100,0% das avaliações')->assertSee('1 de 1');
+    }
+
     public function test_public_seo_excludes_search_and_ineligible_catalog_entries(): void
     {
         $this->withoutVite();

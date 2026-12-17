@@ -2,6 +2,7 @@
 
 namespace App\Modules\Search\Jobs;
 
+use App\Modules\Analytics\Actions\RecordEvent;
 use App\Modules\Search\Application\EmbeddingException;
 use App\Modules\Search\Application\EmbeddingProvider;
 use App\Modules\Search\Application\ImageInput;
@@ -74,6 +75,9 @@ final class ProcessVisualSearch implements ShouldQueue
 
     public function failed(): void
     {
-        VisualSearch::query()->active()->whereKey($this->searchId)->update(['status' => 'failed']);
+        $updated = VisualSearch::query()->active()->whereKey($this->searchId)->update(['status' => 'failed']);
+        if ($updated > 0) {
+            app(RecordEvent::class)->record('search_failed', 'image', failureCode: 'processing_error', deduplicationId: $this->searchId);
+        }
     }
 }

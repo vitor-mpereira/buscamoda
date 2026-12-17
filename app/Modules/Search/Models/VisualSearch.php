@@ -17,6 +17,7 @@ use Illuminate\Support\Str;
  * @property string|null $temporary_object_key
  * @property string|null $vector
  * @property CarbonImmutable $expires_at
+ * @property CarbonImmutable $created_at
  */
 final class VisualSearch extends Model
 {
