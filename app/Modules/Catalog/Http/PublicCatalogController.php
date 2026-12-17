@@ -35,8 +35,12 @@ final class PublicCatalogController
         $query = $this->publication->authorizedSuppliers(now())
             ->withCount(['offers as offers_count' => fn (Builder $offers) => $offers->whereIn('id', clone $eligible)])
             ->whereHas('offers', fn (Builder $offers) => $offers->whereIn('id', clone $eligible));
-        if (($criteria['q'] ?? '') !== '') $query->where('name', 'ilike', '%'.str_replace(['%', '_'], ['\%', '\_'], $criteria['q']).'%');
-        if (($criteria['state'] ?? '') !== '') $query->where('state', strtoupper($criteria['state']));
+        if (($criteria['q'] ?? '') !== '') {
+            $query->where('name', 'ilike', '%'.str_replace(['%', '_'], ['\%', '\_'], $criteria['q']).'%');
+        }
+        if (($criteria['state'] ?? '') !== '') {
+            $query->where('state', strtoupper($criteria['state']));
+        }
 
         return Inertia::render('Suppliers', ['suppliers' => $query->orderBy('name')->get()->map(fn (Supplier $supplier) => $this->supplierData($supplier))->all(), 'filters' => $criteria]);
     }
@@ -56,9 +60,12 @@ final class PublicCatalogController
     private function offerData(Offer $offer, bool $detail = false): array
     {
         $data = (new SearchOfferResource($offer))->resolve();
-        if ($detail) $data = array_replace($data, ['description' => $offer->description, 'color' => $offer->color, 'material' => $offer->material, 'size_info' => $offer->size_info,
-            'supplier' => $this->supplierData($offer->supplier, true),
-            'images' => $offer->images->map(fn (OfferImage $image) => ['url' => route('api.catalog.offer-image', ['offer' => $offer->slug, 'image' => $image->id], false), 'alt' => 'Foto de '.$offer->title])->all()]);
+        if ($detail) {
+            $data = array_replace($data, ['description' => $offer->description, 'color' => $offer->color, 'material' => $offer->material, 'size_info' => $offer->size_info,
+                'supplier' => $this->supplierData($offer->supplier, true),
+                'images' => $offer->images->map(fn (OfferImage $image) => ['url' => route('api.catalog.offer-image', ['offer' => $offer->slug, 'image' => $image->id], false), 'alt' => 'Foto de '.$offer->title])->all()]);
+        }
+
         return $data;
     }
 
@@ -67,11 +74,14 @@ final class PublicCatalogController
     {
         $data = ['slug' => $supplier->slug, 'name' => $supplier->name, 'description' => $supplier->description, 'city' => $supplier->city,
             'state' => $supplier->state, 'neighborhood' => $supplier->neighborhood, 'offers_count' => $supplier->offers_count ?? null];
-        if ($contact) $data['contact'] = match ($supplier->contact_type) {
-            'email' => ['label' => 'Enviar e-mail', 'url' => 'mailto:'.$supplier->official_contact],
-            'whatsapp' => ['label' => 'Falar no WhatsApp', 'url' => 'https://wa.me/'.ltrim((string) $supplier->official_contact, '+')],
-            default => null,
-        };
+        if ($contact) {
+            $data['contact'] = match ($supplier->contact_type) {
+                'email' => ['label' => 'Enviar e-mail', 'url' => 'mailto:'.$supplier->official_contact],
+                'whatsapp' => ['label' => 'Falar no WhatsApp', 'url' => 'https://wa.me/'.ltrim((string) $supplier->official_contact, '+')],
+                default => null,
+            };
+        }
+
         return $data;
     }
 }

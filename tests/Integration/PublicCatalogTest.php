@@ -18,6 +18,7 @@ class PublicCatalogTest extends PostgresTestCase
             'status' => 'published', 'expires_at' => now()->addDay(), 'last_confirmed_at' => now(),
         ]);
         OfferImage::factory()->for($model)->create(['authorized_at' => now()->subHour()]);
+
         return $model;
     }
 
