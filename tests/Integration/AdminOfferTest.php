@@ -62,6 +62,44 @@ class AdminOfferTest extends PostgresTestCase
         $this->assertSame('draft', $offer->fresh()->status);
     }
 
+    public function test_published_offer_can_be_found_and_reported_by_a_visitor(): void
+    {
+        $password = 'senha-ficticia-de-teste';
+        $admin = User::create(['name' => 'Admin', 'email' => 'jornada@example.test', 'password' => $password]);
+        $admin->forceFill(['role' => 'admin'])->save();
+        $this->withoutVite();
+        Storage::fake('local');
+
+        $credentials = ['email' => $admin->email, 'password' => $password];
+        $this->post('/admin/login', $credentials)->assertRedirectToRoute('admin.suppliers.index');
+        $this->postJson(self::API, [
+            'supplier_id' => $this->supplier()->id,
+            'category_id' => Category::factory()->create()->id,
+            'title' => 'Camisa de linho',
+            'slug' => 'camisa-de-linho',
+        ])->assertCreated();
+        $offer = Offer::where('slug', 'camisa-de-linho')->sole();
+        $this->upload($offer, UploadedFile::fake()->image('camisa.jpg', 100, 150))->assertCreated();
+        $this->postJson(self::API.'/'.$offer->id.'/publish', ['confirmed' => true])->assertOk();
+        $this->post('/admin/logout')->assertRedirectToRoute('admin.login');
+        $this->assertGuest();
+
+        $search = $this->getJson('/api/v1/search?q=linho')->assertOk()
+            ->assertJsonPath('data.0.slug', $offer->slug);
+        $this->get($search->json('data.0.images.0.url'))->assertOk();
+        $this->get('/ofertas/'.$offer->slug)->assertOk()->assertSee('<h1>Camisa de linho</h1>', false);
+        $this->postJson('/feedback', [
+            'type' => 'offer_report', 'offer_slug' => $offer->slug, 'reason_code' => 'availability',
+        ])->assertCreated();
+
+        $report = DB::table('feedback')->where('offer_id', $offer->id)->sole();
+        $this->post('/admin/login', $credentials)->assertRedirectToRoute('admin.suppliers.index');
+        $this->get('/admin/reports')->assertOk()->assertSee('Camisa de linho');
+        $this->patch('/admin/reports/'.$report->id, ['status' => 'reviewed'])->assertRedirect('/admin/reports');
+        $this->assertDatabaseHas('audit_logs', ['entity_id' => $report->id, 'action' => 'offer_report.moderated']);
+        $this->assertDatabaseHas('offers', ['id' => $offer->id, 'status' => 'published']);
+    }
+
     public function test_admin_can_create_publish_confirm_edit_pause_and_archive_offer(): void
     {
         $this->signIn();

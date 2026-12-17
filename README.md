@@ -16,6 +16,7 @@ O ambiente local reúne Nginx, PHP 8.4 FPM, Laravel 13, PostgreSQL 17 com pgvect
 - [Teste manual de busca por foto](docs/validation/manual-search.md)
 - [Experimento de modelos para busca por foto](docs/benchmarks/ep04-02-busca-visual.md)
 - [Protocolo de avaliação da busca visual](docs/benchmarks/ep04-06-protocolo.md)
+- [Roteiro de deploy e ensaio de restauração](docs/operacao-deploy.md)
 - [Participação dos fornecedores](docs/validation/suppliers.md)
 
 ## Desenvolvimento local
