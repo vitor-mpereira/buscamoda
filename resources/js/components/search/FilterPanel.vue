@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = defineProps<{ query: URLSearchParams }>()
+const props = withDefaults(defineProps<{ query: URLSearchParams, variant?: 'sidebar' | 'drawer' }>(), { variant: 'sidebar' })
 const categories = [['blusas', 'Blusas'], ['croppeds', 'Croppeds'], ['vestidos', 'Vestidos'], ['conjuntos', 'Conjuntos'], ['calcas', 'Calças'], ['moda-fitness', 'Moda fitness']]
 
 function reais(parameter: string) {
@@ -23,11 +23,11 @@ function apply(event: Event) {
 </script>
 
 <template>
-  <aside class="filters" aria-labelledby="filters-title">
+  <aside class="filters" :class="`filters--${variant}`" :aria-labelledby="variant === 'sidebar' ? 'filters-title' : 'drawer-filters-title'">
     <form action="/busca" method="get" @submit.prevent="apply">
       <input v-if="query.get('q')" type="hidden" name="q" :value="query.get('q')">
       <input v-if="query.get('visual')" type="hidden" name="visual" :value="query.get('visual')">
-      <h2 id="filters-title">Filtros</h2>
+      <h2 :id="variant === 'sidebar' ? 'filters-title' : 'drawer-filters-title'">Filtros</h2>
       <fieldset>
         <legend>Categoria</legend>
         <label v-for="[slug, name] in categories" :key="slug"><input type="checkbox" name="category[]" :value="slug" :checked="query.getAll('category[]').includes(slug)"> {{ name }}</label>
@@ -45,7 +45,7 @@ function apply(event: Event) {
 </template>
 
 <style scoped>
-.filters { inline-size: 16rem; flex: 0 0 16rem; }
+.filters--sidebar { inline-size: 16rem; flex: 0 0 16rem; }
 .filters form { position: sticky; inset-block-start: var(--space-4); padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); }
 .filters h2 { font-size: 1.25rem; font-weight: 800; }
 .filters fieldset { display: grid; margin-block-start: var(--space-6); gap: var(--space-2); border: 0; }
@@ -56,5 +56,5 @@ function apply(event: Event) {
 .filters__range { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .filters button { inline-size: 100%; min-block-size: 44px; margin-block-start: var(--space-6); color: white; background: var(--color-primary); border-radius: var(--radius-control); font-weight: 700; }
 .filters a { display: block; margin-block-start: var(--space-3); color: var(--color-primary); text-align: center; text-decoration: underline; }
-@media (max-width: 767px) { .filters { display: none; } }
+@media (max-width: 1023px) { .filters--sidebar { display: none; } }
 </style>

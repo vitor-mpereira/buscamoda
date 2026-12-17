@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { SearchOffer } from '../../types/search'
+import { ref } from 'vue'
 
 const props = defineProps<{ offer: SearchOffer, visual?: boolean }>()
+const imageFailed = ref(false)
 const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const date = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' })
 function freshness() {
@@ -13,7 +15,7 @@ function freshness() {
 <template>
   <article class="offer-card">
     <div class="offer-card__media">
-      <img v-if="offer.images[0]" :src="offer.images[0].url" :alt="offer.images[0].alt" loading="lazy">
+      <img v-if="offer.images[0] && !imageFailed" :src="offer.images[0].url" :alt="offer.images[0].alt" loading="lazy" @error="imageFailed = true">
       <div v-else class="offer-card__placeholder" role="img" :aria-label="`Foto indisponível de ${offer.title}`">Foto indisponível</div>
       <span v-if="visual">Visual semelhante</span>
     </div>

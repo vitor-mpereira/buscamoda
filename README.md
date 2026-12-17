@@ -48,6 +48,8 @@ Abra [a Home pública](http://127.0.0.1:8080/) e confira a busca por texto e o m
 
 A busca da Home abre `/busca`, que consome a API pública e mantém termos, filtros, ordenação e paginação na URL. Resultados visuais usam o identificador privado da sessão em `visual` e nunca incluem a foto na URL.
 
+Em telas de até 1023 px, os filtros aparecem em um drawer modal. Ele fecha por botão, Escape ou clique externo, bloqueia o scroll do fundo enquanto aberto e devolve o foco ao acionador.
+
 Sessões, cache e fila usam Redis. A [indexação visual](services/vision/README.md#indexação-do-catálogo) usa um worker dedicado. A Home funciona sem consultar o catálogo; processar uma foto exige o serviço visual e o worker. Para instalações novas, mantenha as pastas de cache e logs graváveis pelo usuário www-data do contêiner.
 
 ### Catálogo local
