@@ -14,6 +14,7 @@ export default [
         document: 'readonly', window: 'readonly', fetch: 'readonly', URL: 'readonly',
         FormData: 'readonly', File: 'readonly', Event: 'readonly',
         HTMLDialogElement: 'readonly', HTMLInputElement: 'readonly', HTMLMetaElement: 'readonly',
+        HTMLSelectElement: 'readonly', HTMLFormElement: 'readonly', URLSearchParams: 'readonly',
       },
     },
     rules: { 'vue/multi-word-component-names': 'off' },

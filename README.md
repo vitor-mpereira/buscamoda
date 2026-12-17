@@ -46,6 +46,8 @@ npm.cmd run build
 
 Abra [a Home pública](http://127.0.0.1:8080/) e confira a busca por texto e o modal de busca por foto. A rota [de saúde do Laravel](http://127.0.0.1:8080/up) verifica a inicialização da aplicação. Use `npm.cmd run dev` para trabalhar com atualização automática. Se o host usa Node 22, é possível executar cada comando npm com o prefixo `npx.cmd --yes --package=node@24 --package=npm@11 -- npm` no lugar de `npm.cmd`.
 
+A busca da Home abre `/busca`, que consome a API pública e mantém termos, filtros, ordenação e paginação na URL. Resultados visuais usam o identificador privado da sessão em `visual` e nunca incluem a foto na URL.
+
 Sessões, cache e fila usam Redis. A [indexação visual](services/vision/README.md#indexação-do-catálogo) usa um worker dedicado. A Home funciona sem consultar o catálogo; processar uma foto exige o serviço visual e o worker. Para instalações novas, mantenha as pastas de cache e logs graváveis pelo usuário www-data do contêiner.
 
 ### Catálogo local

@@ -22,4 +22,12 @@ class FoundationTest extends TestCase
     {
         $this->get('/up')->assertOk();
     }
+
+    public function test_guest_can_open_the_search_results_page(): void
+    {
+        $this->withoutVite();
+        $this->get('/busca?q=linho')->assertOk()->assertInertia(
+            fn (AssertableInertia $page) => $page->component('SearchResults'),
+        );
+    }
 }

@@ -3,7 +3,7 @@ defineEmits<{ openImageSearch: [] }>()
 </script>
 
 <template>
-  <form class="search" role="search" aria-label="Busca do catálogo" action="/api/v1/search" method="get">
+  <form class="search" role="search" aria-label="Busca do catálogo" action="/busca" method="get">
     <div class="search__controls">
       <input
         name="q"
