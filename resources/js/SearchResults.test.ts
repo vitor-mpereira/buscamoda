@@ -5,6 +5,13 @@ import SearchResults from './pages/SearchResults.vue'
 
 afterEach(() => vi.unstubAllGlobals())
 
+function supportDialog() {
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: { configurable: true, value() { this.setAttribute('open', '') } },
+    close: { configurable: true, value() { this.removeAttribute('open'); this.dispatchEvent(new Event('close')) } },
+  })
+}
+
 it('carrega e apresenta ofertas retornadas pela busca pública', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
     ok: true, status: 200,
@@ -39,4 +46,39 @@ it('apresenta estado vazio sem inventar ofertas', async () => {
   await vi.waitFor(() => expect(root.textContent).toContain('Nenhuma oferta encontrada'))
   expect(root.querySelectorAll('.offer-card')).toHaveLength(0)
   app.unmount()
+})
+
+it('abre e fecha o drawer devolvendo foco e scroll ao documento', async () => {
+  supportDialog()
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+    ok: true, status: 200,
+    json: async () => ({ data: [], meta: { page: 1, per_page: 24, total: 0, last_page: 1 } }),
+  }))
+  const root = document.createElement('div')
+  document.body.append(root)
+  const app = createApp(SearchResults)
+  app.mount(root)
+  const trigger = root.querySelector<HTMLButtonElement>('.filter-trigger')!
+  trigger.focus()
+  trigger.click()
+  await Promise.resolve(); await Promise.resolve()
+  const dialog = root.querySelector<HTMLDialogElement>('.filter-drawer')!
+  await vi.waitFor(() => expect(dialog.hasAttribute('open')).toBe(true))
+  expect(document.documentElement.style.overflow).toBe('hidden')
+  dialog.querySelector<HTMLButtonElement>('.filter-drawer__close')?.click()
+  expect(document.documentElement.style.overflow).toBe('')
+  expect(document.activeElement).toBe(trigger)
+  await Promise.resolve()
+
+  trigger.click(); await Promise.resolve(); await Promise.resolve()
+  await vi.waitFor(() => expect(dialog.hasAttribute('open')).toBe(true))
+  dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  expect(dialog.hasAttribute('open')).toBe(false)
+  await Promise.resolve()
+
+  trigger.click(); await Promise.resolve(); await Promise.resolve()
+  await vi.waitFor(() => expect(dialog.hasAttribute('open')).toBe(true))
+  dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+  expect(dialog.hasAttribute('open')).toBe(false)
+  app.unmount(); root.remove()
 })

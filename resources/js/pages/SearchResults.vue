@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import ImageSearchDialog from '../components/public/ImageSearchDialog.vue'
 import FilterPanel from '../components/search/FilterPanel.vue'
+import FilterDrawer from '../components/search/FilterDrawer.vue'
 import OfferCard from '../components/search/OfferCard.vue'
 import PublicLayout from '../layouts/PublicLayout.vue'
 import type { SearchOffer, SearchResponse } from '../types/search'
@@ -12,6 +13,7 @@ const meta = ref({ page: 1, per_page: 24, total: 0, last_page: 1 })
 const state = ref<'loading' | 'loaded' | 'processing' | 'error' | 'expired'>('loading')
 const message = ref('')
 const imageSearchOpen = ref(false)
+const filtersOpen = ref(false)
 const visualId = query.get('visual')
 const isVisual = computed(() => Boolean(visualId))
 const title = computed(() => isVisual.value ? 'Resultados por imagem' : query.get('q') ? `Resultados para “${query.get('q')}”` : 'Todas as peças')
@@ -83,7 +85,8 @@ onMounted(load)
       </div>
       <div class="results-heading__actions">
         <button v-if="isVisual" type="button" @click="imageSearchOpen = true">Trocar foto</button>
-        <label>Ordenar por
+        <button class="filter-trigger" type="button" :aria-expanded="filtersOpen" aria-controls="mobile-filters" @click="filtersOpen = true">Filtros</button>
+        <label class="sort-control">Ordenar por
           <select :value="query.get('sort') ?? 'relevance'" :disabled="isVisual" @change="updateParam('sort', ($event.target as HTMLSelectElement).value)">
             <option value="relevance">Mais relevantes</option><option value="recent">Mais recentes</option><option value="price_asc">Menor preço</option><option value="price_desc">Maior preço</option>
           </select>
@@ -118,6 +121,7 @@ onMounted(load)
         </template>
       </section>
     </div>
+    <FilterDrawer id="mobile-filters" :open="filtersOpen" :query="query" @close="filtersOpen = false" />
     <ImageSearchDialog :open="imageSearchOpen" @close="imageSearchOpen = false" />
   </PublicLayout>
 </template>
@@ -130,6 +134,7 @@ onMounted(load)
 .results-heading__actions { display: flex; align-items: end; gap: var(--space-3); }
 .results-heading__actions button, .results-heading select { min-block-size: 44px; padding-inline: var(--space-3); background: white; border: 1px solid var(--color-border); border-radius: var(--radius-control); }
 .results-heading__actions button { color: var(--color-primary); font-weight: 700; }
+.filter-trigger { display: none; }
 .results-heading label { display: grid; gap: var(--space-1); color: var(--color-muted); font-size: .8125rem; }
 .results-layout { display: flex; align-items: start; gap: var(--space-4); padding-block-start: var(--space-6); }
 .results { min-inline-size: 0; flex: 1; }
@@ -146,8 +151,9 @@ onMounted(load)
 .pagination button { min-block-size: 44px; padding-inline: var(--space-4); color: var(--color-primary); background: white; border: 1px solid var(--color-border); border-radius: var(--radius-control); }
 .pagination button:disabled { color: var(--color-muted); opacity: .5; }
 @keyframes pulse { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .skeleton span { animation: none; } }
 @media (max-width: 1279px) { .offer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 900px) { .offer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 767px) { .results-heading { display: grid; } .results-heading__actions { justify-content: space-between; } }
+@media (max-width: 1023px) { .offer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .filter-trigger { display: block; } }
+@media (max-width: 767px) { .results-heading { display: grid; } .results-heading__actions { inline-size: 100%; justify-content: space-between; } .results-heading__actions > * { flex: 1; } .sort-control select { inline-size: 100%; } }
 @media (max-width: 420px) { .offer-grid { grid-template-columns: 1fr; } }
 </style>
