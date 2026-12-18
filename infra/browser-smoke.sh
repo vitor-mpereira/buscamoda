@@ -12,7 +12,7 @@ check_heading() {
             process.stdin.on("data", chunk => html += chunk);
             process.stdin.on("end", () => {
                 const [path, expected] = process.argv.slice(1);
-                const headings = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map(match => match[1].trim());
+                const headings = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map(match => match[1].replace(/<[^>]*>/g, "").trim());
                 if (!headings.includes(expected)) {
                     console.error(path + ": título esperado ausente: " + expected);
                     process.exitCode = 1;
@@ -23,7 +23,7 @@ check_heading() {
         ' "$path" "$expected"
 }
 
-check_heading / 'Encontre a peça que sua loja procura'
+check_heading / 'Encontre a peça.Descubra o fornecedor.'
 check_heading /busca 'Entrar na sua conta'
 check_heading /cadastro 'Criar conta de lojista'
 check_heading /uso-e-privacidade 'Uso e privacidade'

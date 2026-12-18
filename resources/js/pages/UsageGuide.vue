@@ -17,7 +17,7 @@ const imageSearchOpen = ref(false)
       </section>
       <section>
         <h2>Ofertas e contato</h2>
-        <p>Confirme preço, estoque e pedido mínimo com o fornecedor antes de fechar um pedido. O canal de contato abre fora do BuscaModa e a foto da busca não é encaminhada com ele.</p>
+        <p>Confirme preço, estoque e pedido mínimo com o fornecedor antes de fechar um pedido. O canal de contato abre fora do Vanilla Fornecedores e a foto da busca não é encaminhada com ele.</p>
       </section>
       <section>
         <h2>Avaliações e denúncias</h2>

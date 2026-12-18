@@ -1,4 +1,4 @@
-# BuscaModa Atacado
+# Vanilla Fornecedores
 
 Buscador de moda feminina no atacado para lojistas que precisam repor peças. A proposta é pesquisar por descrição ou foto, comparar condições e entrar em contato direto com o fornecedor. O MVP não inclui carrinho, checkout ou pagamentos.
 
@@ -11,6 +11,8 @@ Para testar localmente, aplique as migrations e crie uma conta em `/cadastro`. C
 O ambiente local reúne Nginx, PHP 8.4 FPM, Laravel 13, PostgreSQL 17 com pgvector e Redis. A interface pública usa Inertia 3, Vue 3, TypeScript, Vite e Tailwind CSS. A validação comercial está pendente.
 
 ## Documentação
+
+- [Identidade Vanilla Fornecedores](docs/identidade-vanilla.md)
 
 - [Especificação e backlog](docs/PROJECT_SPEC.md)
 - [Fluxo de contribuição](CONTRIBUTING.md)

@@ -5,7 +5,7 @@ import Foundation from './pages/Foundation.vue'
 
 it('apresenta o serviço com acesso por cadastro e login', () => {
   const root = document.createElement('div')
-  const app = createApp(Foundation, { appName: 'BuscaModa' })
+  const app = createApp(Foundation, { appName: 'Vanilla Fornecedores' })
   app.mount(root)
   try {
     expect(root.querySelector('h1')?.textContent).toContain('Encontre a peça')

@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import brand from '../components/public/brand.svg'
+import brand from '../components/public/vanilla-store.webp'
 defineProps<{ appName: string, isAdmin?: boolean, plans?: Record<string, { name: string, price_cents: number, mentoring_minutes?: number }> }>()
 const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 </script>
 <template>
   <div class="showcase">
     <a class="skip" href="#conteudo">Ir para o conteúdo</a>
-    <header><a href="/"><img :src="brand" width="254" height="52" alt="BuscaModa Atacado"></a><nav aria-label="Acesso"><a v-if="isAdmin" class="button" href="/admin">Voltar ao painel</a><template v-else><a href="/entrar">Entrar</a><a class="button" href="/cadastro">Criar conta</a></template></nav></header>
+    <header><a class="brand" href="/"><img :src="brand" width="480" height="360" alt="Vanilla Store"><span>Fornecedores</span></a><nav aria-label="Acesso"><a v-if="isAdmin" class="button" href="/admin">Voltar ao painel</a><template v-else><a href="/entrar">Entrar</a><a class="button" href="/cadastro">Criar conta</a></template></nav></header>
     <main id="conteudo" tabindex="-1">
       <section class="hero">
-        <p class="eyebrow">Para lojistas de moda feminina</p>
+        <p class="eyebrow">Curadoria de moda para lojistas, por Vanilla Store</p>
         <h1>Encontre a peça.<br><em>Descubra o fornecedor.</em></h1>
-        <p class="hero-copy">Sua próxima seleção começa com uma boa referência. Explore uma curadoria com fotos próprias e descubra quem fornece as peças que combinam com a sua loja.</p>
+        <p class="hero-copy">O olhar de quem seleciona peças para a Vanilla Store, agora mais perto da sua loja. Explore uma curadoria com fotos próprias e descubra os fornecedores por trás das peças.</p>
         <div class="hero-actions"><a class="button" href="#planos">Conhecer os planos <span aria-hidden="true">↗</span></a><a class="login" href="#como-funciona">Como funciona</a></div>
         <p class="note">O catálogo é exclusivo para lojistas com e-mail confirmado e acesso ativo, liberado pela administração.</p>
       </section>
@@ -41,7 +41,7 @@ const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL
         <div><p>Uma sessão individual de 60 minutos com a curadora, focada na seleção de peças e fornecedores para sua loja.</p><p class="note">Agendamento conforme disponibilidade. Combine com a administração a data e as condições da sessão antes de contratar.</p><a class="login" href="#planos">Conhecer o plano anual</a></div>
       </section>
       <section class="questions" aria-labelledby="questions-title"><h2 id="questions-title">Antes de começar</h2>
-        <details><summary>Estou comprando as peças pelo BuscaModa?</summary><p>Você contrata acesso à curadoria. Preço, estoque, pedido e entrega das peças são combinados diretamente com o fornecedor.</p></details>
+        <details><summary>Estou comprando as peças pelo Vanilla Fornecedores?</summary><p>Você contrata acesso à curadoria. Preço, estoque, pedido e entrega das peças são combinados diretamente com o fornecedor.</p></details>
         <details><summary>Quando meu acesso é liberado?</summary><p>Após a confirmação do e-mail e do pagamento, a administração libera o período contratado. A situação e o vencimento aparecem em Minha conta.</p></details>
         <details><summary>O que acontece quando o período termina?</summary><p>Sua conta permanece disponível. Para voltar ao catálogo, solicite a renovação e aguarde a liberação do novo período.</p></details>
       </section>
@@ -54,12 +54,15 @@ const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL
 header, main, footer { max-width: var(--container-max); margin: auto; padding: var(--space-6) var(--page-gutter); }
 header, nav, footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 header img { max-width: 100%; height: auto; }
+.brand { display: grid; justify-items: center; width: 190px; background: var(--color-brand-soft); border-radius: 8px; overflow: hidden; padding-bottom: 12px; }
+.brand img { width: 190px; height: 82px; object-fit: cover; }
+.brand span { text-transform: uppercase; font-size: .65rem; letter-spacing: .22em; }
 .button { display: inline-flex; align-items: center; min-height: 48px; padding: 12px 24px; background: var(--color-primary); color: white; border-radius: var(--radius-control); font-weight: 700; }
 .hero { padding: clamp(28px, 7vw, 96px); background: #f1e5e7; border-radius: 20px; }
 h1 { max-width: 850px; margin-block: 20px; font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 800; line-height: 1.05; letter-spacing: -.04em; }
 .hero p { max-width: 650px; line-height: 1.6; }
 .hero .button { margin-top: 28px; }
-.hero { background: radial-gradient(ellipse at 95% 0%, #d9b5bb 0%, transparent 55%), #f3e9e7; }
+.hero { background: radial-gradient(ellipse at 95% 0%, #f5bda8 0%, transparent 55%), var(--color-brand-soft); }
 h1 em { color: var(--color-primary); font-style: normal; }
 .eyebrow { text-transform: uppercase; font-size: .8rem; letter-spacing: .12em; font-weight: 750; color: var(--color-primary); }
 .hero-copy { font-size: 1.15rem; }
