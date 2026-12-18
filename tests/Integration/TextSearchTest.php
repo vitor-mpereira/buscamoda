@@ -15,6 +15,12 @@ class TextSearchTest extends PostgresTestCase
 {
     private const SEARCH = '/api/v1/search';
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->signInSubscriber();
+    }
+
     /** @param array<string, mixed> $attributes */
     private function supplier(array $attributes = []): Supplier
     {

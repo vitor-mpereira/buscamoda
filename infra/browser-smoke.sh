@@ -24,6 +24,7 @@ check_heading() {
 }
 
 check_heading / 'Encontre a peça que sua loja procura'
-check_heading /busca 'Todas as peças'
+check_heading /busca 'Entrar na sua conta'
+check_heading /cadastro 'Criar conta de lojista'
 check_heading /uso-e-privacidade 'Uso e privacidade'
 check_heading /admin/metrics 'Entrar na administração'

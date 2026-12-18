@@ -8,13 +8,29 @@ use App\Modules\Catalog\Http\OfferReportController;
 use App\Modules\Catalog\Http\PublicCatalogController;
 use App\Modules\Catalog\Http\SitemapController;
 use App\Modules\Catalog\Import\Http\CatalogImportController;
+use App\Modules\Identity\Http\AccountRecoveryController;
 use App\Modules\Identity\Http\AdminSessionController;
+use App\Modules\Identity\Http\CatalogAccessController;
+use App\Modules\Identity\Http\MemberAccountController;
 use App\Modules\Search\Http\FeedbackController;
 use App\Modules\Search\Http\VisualSearchController;
 use App\Modules\Supplier\Http\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Foundation', ['appName' => config('app.name')]);
+Route::get('/entrar', [MemberAccountController::class, 'login'])->middleware('guest')->name('member.login');
+Route::post('/entrar', [MemberAccountController::class, 'authenticate'])->middleware(['guest', 'throttle:6,1'])->name('member.login.store');
+Route::get('/cadastro', [MemberAccountController::class, 'register'])->middleware('guest')->name('member.register');
+Route::post('/cadastro', [MemberAccountController::class, 'store'])->middleware(['guest', 'throttle:6,1'])->name('member.register.store');
+Route::get('/conta', [MemberAccountController::class, 'show'])->middleware('auth')->name('member.account');
+Route::post('/sair', [MemberAccountController::class, 'logout'])->middleware('auth')->name('member.logout');
+Route::view('/recuperar-senha', 'member.recovery')->middleware('guest')->name('password.request');
+Route::post('/recuperar-senha', [AccountRecoveryController::class, 'sendReset'])->middleware(['guest', 'throttle:6,1'])->name('password.email');
+Route::get('/redefinir-senha/{token}', fn (string $token) => view('member.recovery', compact('token')))->middleware('guest')->name('password.reset');
+Route::post('/redefinir-senha', [AccountRecoveryController::class, 'reset'])->middleware(['guest', 'throttle:6,1'])->name('password.update');
+Route::get('/confirmar-email', fn () => redirect()->route('member.account'))->middleware('auth')->name('verification.notice');
+Route::get('/confirmar-email/{id}/{hash}', [AccountRecoveryController::class, 'verify'])->middleware(['auth', 'signed', 'throttle:6,1'])->name('verification.verify');
+Route::post('/confirmar-email', [AccountRecoveryController::class, 'resend'])->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 Route::inertia('/uso-e-privacidade', 'UsageGuide')->name('public.usage');
 Route::inertia('/busca', 'SearchResults')->name('search.results');
 Route::post('/feedback', FeedbackController::class)->middleware('throttle:10,1')->name('feedback.store');
@@ -25,9 +41,6 @@ Route::get('/fornecedores/{slug}', [PublicCatalogController::class, 'supplier'])
 Route::get('/sitemap.xml', SitemapController::class)->name('public.sitemap');
 Route::get('/robots.txt', static function () {
     $body = "User-agent: *\nDisallow:\n";
-    if (config('app.public_indexing')) {
-        $body .= 'Sitemap: '.rtrim(config()->string('app.url'), '/')."/sitemap.xml\n";
-    }
 
     return response($body, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
 });
@@ -65,6 +78,9 @@ Route::prefix('admin')->name('admin.')->middleware('cache.headers:private;no_sto
     Route::middleware(['auth', 'can:access-admin'])->group(function () use ($offerRoutes, $importRoutes): void {
         Route::redirect('/', '/admin/suppliers');
         Route::get('metrics', MetricsController::class)->name('metrics.index');
+        Route::get('access', [CatalogAccessController::class, 'index'])->name('access.index');
+        Route::post('access/{user}', [CatalogAccessController::class, 'store'])->name('access.store');
+        Route::delete('access/{grant}', [CatalogAccessController::class, 'destroy'])->whereNumber('grant')->name('access.destroy');
         Route::resource('suppliers', SupplierController::class)->except('edit');
         Route::patch('suppliers/{supplier}/authorization', [SupplierController::class, 'authorization'])->name('suppliers.authorization');
         $offerRoutes(false);

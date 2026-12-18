@@ -23,11 +23,9 @@ class FoundationTest extends TestCase
         $this->get('/up')->assertOk();
     }
 
-    public function test_guest_can_open_the_search_results_page(): void
+    public function test_guest_is_redirected_to_login_for_search(): void
     {
         $this->withoutVite();
-        $this->get('/busca?q=linho')->assertOk()->assertInertia(
-            fn (AssertableInertia $page) => $page->component('SearchResults'),
-        );
+        $this->get('/busca?q=linho')->assertRedirectToRoute('member.login');
     }
 }

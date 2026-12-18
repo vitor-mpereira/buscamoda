@@ -11,6 +11,12 @@ use Inertia\Testing\AssertableInertia;
 
 class PublicCatalogTest extends PostgresTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->signInSubscriber();
+    }
+
     public function test_metrics_show_aggregate_activity_only_to_admins(): void
     {
         $offer = $this->offer();
@@ -21,7 +27,7 @@ class PublicCatalogTest extends PostgresTestCase
         $this->postJson('/feedback', ['type' => 'search', 'useful' => true])->assertCreated();
         $this->assertDatabaseCount('analytics_events', 5);
         $this->assertDatabaseHas('analytics_events', ['event' => 'search_completed', 'search_type' => 'text', 'result_count' => 1]);
-        $this->getJson('/admin/metrics')->assertUnauthorized();
+        $this->getJson('/admin/metrics')->assertForbidden();
 
         $admin = User::create(['name' => 'Admin', 'email' => 'metricas@example.test', 'password' => 'senha-ficticia-de-teste']);
         $admin->forceFill(['role' => 'admin'])->save();
@@ -42,23 +48,18 @@ class PublicCatalogTest extends PostgresTestCase
         config(['app.public_indexing' => true]);
         $this->get('/robots.txt')->assertOk()
             ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
-            ->assertSee('Sitemap: https://catalogo.example.test/sitemap.xml');
+            ->assertDontSee('Sitemap:');
         $offerUrl = 'https://catalogo.example.test/ofertas/'.$visible->slug;
         $this->get('/ofertas/'.$visible->slug)->assertOk()
             ->assertSee('<h1>Regata do catálogo</h1>', false)
-            ->assertSee('content="index, follow"', false)
+            ->assertSee('content="noindex"', false)
             ->assertSee('rel="canonical" href="'.$offerUrl.'"', false);
         $this->get('/fornecedores/'.$visible->supplier->slug)->assertOk()
             ->assertSee('<main id="catalog-initial">', false)
             ->assertSee('>Regata do catálogo</a>', false);
         $this->get('/busca?q=consulta')->assertOk()->assertSee('content="noindex"', false)
             ->assertHeader('X-Robots-Tag', 'noindex')->assertHeader('Referrer-Policy', 'no-referrer');
-        $this->get('/sitemap.xml')->assertOk()
-            ->assertSee($offerUrl)
-            ->assertSee('https://catalogo.example.test/fornecedores/'.$visible->supplier->slug)
-            ->assertDontSee($expired->slug)
-            ->assertDontSee($expired->supplier->slug)
-            ->assertDontSee('/busca');
+        $this->get('/sitemap.xml')->assertNotFound();
     }
 
     public function test_feedback_and_moderation_preserve_offer_publication(): void
@@ -74,7 +75,7 @@ class PublicCatalogTest extends PostgresTestCase
 
         $id = DB::table('feedback')->where('offer_id', $offer->id)->value('id');
         $this->assertDatabaseHas('feedback', ['id' => $id, 'moderation_status' => 'pending']);
-        $this->patchJson('/admin/reports/'.$id, ['status' => 'reviewed'])->assertUnauthorized();
+        $this->patchJson('/admin/reports/'.$id, ['status' => 'reviewed'])->assertForbidden();
         $admin = User::create(['name' => 'Admin', 'email' => 'moderacao@example.test', 'password' => 'senha-ficticia-de-teste']);
         $admin->forceFill(['role' => 'admin'])->save();
         $this->actingAs($admin)->withoutVite()->get('/admin/reports')->assertOk()->assertSee($offer->title);

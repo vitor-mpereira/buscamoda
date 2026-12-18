@@ -15,8 +15,12 @@ final class ResponseHeaders
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'no-referrer');
 
-        if ($request->is('admin', 'admin/*', 'api/*', 'busca')) {
+        if ($request->is('admin', 'admin/*', 'api/*', 'busca', 'conta', 'entrar', 'cadastro', 'recuperar-senha', 'redefinir-senha/*', 'confirmar-email', 'confirmar-email/*')) {
             $response->headers->set('X-Robots-Tag', 'noindex');
+        }
+
+        if ($request->is('conta', 'entrar', 'cadastro', 'recuperar-senha', 'redefinir-senha/*', 'confirmar-email', 'confirmar-email/*')) {
+            $response->headers->set('Cache-Control', 'private, no-store');
         }
 
         return $response;

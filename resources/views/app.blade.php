@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <meta name="robots" content="{{ config('app.public_indexing') && isset($canonical) ? 'index, follow' : 'noindex' }}">
+        <meta name="robots" content="noindex">
         <title>{{ $pageTitle ?? config('app.name') }}</title>
         @isset($pageDescription)
             <meta name="description" content="{{ $pageDescription }}">

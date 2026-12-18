@@ -29,6 +29,8 @@ Você atuará como engenheiro de software full stack e colaborará incrementalme
 
 ## 1. Visão, problema e proposta de valor
 
+> Direção atual do produto: catálogo de fornecedores com acesso pago para lojistas, mantido exclusivamente pela administradora, com fotos próprias. A nova sequência EP10–EP14 e as decisões propostas estão no [plano de catálogo por assinatura](plano-catalogo-assinantes.md). Os trechos abaixo sobre busca pública, conta opcional e monetização futura descrevem a proposta anterior e serão adequados nas entregas correspondentes.
+
 O produto é um buscador e comparador de ofertas de moda no atacado, não um marketplace transacional. Seu diferencial é ajudar uma lojista que já conhece ou possui uma peça a localizar modelos iguais ou visualmente parecidos em diferentes fornecedores, comparar condições comerciais e iniciar contato direto.
 
 **Problema central:** uma roupa vendeu bem, mas o fornecedor deixou de disponibilizá-la. Encontrar a mesma mercadoria ou alternativa envolve consultar múltiplos catálogos, redes sociais e WhatsApp.
@@ -634,12 +636,12 @@ Planejamento inicial para 1 desenvolvedor, 8–10 h/semana. 12 semanas (96–120
 - [x] EP05-01 — Home pública, busca textual e modal acessível com validação, preview, envio e acompanhamento da busca visual.
 - [x] EP05-02 — Página de resultados desktop conforme mockup, com filtros, ordenação, cards, paginação e estados de carregamento, vazio, processamento, expiração e erro.
 - [x] EP05-03 — Grid responsivo, drawer acessível de filtros, tratamento de imagem quebrada e revisão visual em 360, 390, 768, 1024 e 1440 px.
-- [ ] EP05-04 — Oferta, fornecedor, diretório e contato.
-- [ ] EP06-01 — Feedback e denúncias, moderação.
-- [ ] EP06-02 — Eventos e métricas agregadas.
+- [x] EP05-04 — Oferta, fornecedor, diretório e contato.
+- [x] EP06-01 — Feedback e denúncias, moderação.
+- [x] EP06-02 — Eventos e métricas agregadas.
 - [ ] EP07-01 — SEO, performance, segurança, privacidade e termos.
 - [ ] EP07-02 — Testes integrados/e2e, revisão de deploy, backups.
-- [ ] EP08-01 — Executar piloto e registrar indicadores/decisão.
+- [ ] EP08-01 — Executar piloto e registrar indicadores/decisão. [Roteiro do piloto](piloto-ep08-01.md).
 
 ### Definition of Done
 

@@ -19,6 +19,7 @@
                     <a href="{{ route('admin.imports.index') }}" @if(request()->routeIs('admin.imports.*')) aria-current="page" @endif>Importações</a>
                     <a href="{{ route('admin.reports.index') }}" @if(request()->routeIs('admin.reports.*')) aria-current="page" @endif>Denúncias</a>
                     <a href="{{ route('admin.metrics.index') }}" @if(request()->routeIs('admin.metrics.*')) aria-current="page" @endif>Métricas</a>
+                    <a href="{{ route('admin.access.index') }}" @if(request()->routeIs('admin.access.*')) aria-current="page" @endif>Acesso dos lojistas</a>
                 </nav>
             @endcan
             <form method="post" action="{{ route('admin.logout') }}">

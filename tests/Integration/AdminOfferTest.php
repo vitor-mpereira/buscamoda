@@ -84,6 +84,8 @@ class AdminOfferTest extends PostgresTestCase
         $this->post('/admin/logout')->assertRedirectToRoute('admin.login');
         $this->assertGuest();
 
+        $this->signInSubscriber();
+
         $search = $this->getJson('/api/v1/search?q=linho')->assertOk()
             ->assertJsonPath('data.0.slug', $offer->slug);
         $this->get($search->json('data.0.images.0.url'))->assertOk();
@@ -93,6 +95,7 @@ class AdminOfferTest extends PostgresTestCase
         ])->assertCreated();
 
         $report = DB::table('feedback')->where('offer_id', $offer->id)->sole();
+        $this->post('/sair')->assertRedirectToRoute('member.login');
         $this->post('/admin/login', $credentials)->assertRedirectToRoute('admin.suppliers.index');
         $this->get('/admin/reports')->assertOk()->assertSee('Camisa de linho');
         $this->patch('/admin/reports/'.$report->id, ['status' => 'reviewed'])->assertRedirect('/admin/reports');

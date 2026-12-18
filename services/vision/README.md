@@ -11,6 +11,8 @@ docker compose --profile vision ps vision
 
 ## Contrato HTTP interno
 
+Para manter fila e agendamento ativos no desenvolvimento, execute `docker compose --profile vision up -d --build vision visual-worker scheduler`. O worker atende primeiro as consultas visuais e depois a indexação. O serviço scheduler executa a indexação periódica e a limpeza de consultas expiradas.
+
 `POST /internal/v1/embeddings/image` recebe `Authorization: Bearer <token>`, `Content-Type` com `image/jpeg`, `image/png` ou `image/webp` e os bytes da imagem no corpo. O limite é de 8 MiB e 20 milhões de pixels. O serviço verifica o formato decodificado e aceita imagens de quadro único.
 
 Uma resposta `200` contém `model_key`, `model_version`, `dimension` e `vector`. O Laravel valida a identificação do modelo, a quantidade de valores, a validade numérica e a norma L2 unitária. O limite para conexão é de 1 segundo e para a chamada completa é de 5 segundos. O cliente executa uma tentativa por chamada.

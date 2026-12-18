@@ -12,6 +12,7 @@ defineEmits<{ openImageSearch: [] }>()
         <img :src="brand" width="254" height="52" alt="BuscaModa Atacado">
       </a>
       <SearchBar @open-image-search="$emit('openImageSearch')" />
+      <a href="/conta">Minha conta</a>
     </div>
   </header>
 </template>
