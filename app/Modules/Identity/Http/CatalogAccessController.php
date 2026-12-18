@@ -9,6 +9,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 final class CatalogAccessController
 {
@@ -31,13 +32,17 @@ final class CatalogAccessController
         abort_unless($user->role === 'member', 404);
         $data = $request->validate([
             'starts_at' => ['required', 'date_format:Y-m-d'],
-            'ends_at' => ['required', 'date_format:Y-m-d', 'after:starts_at'],
+            'plan' => ['nullable', Rule::in(array_keys(config('catalog_plans')))],
+            'ends_at' => ['exclude_if:plan,30-days,90-days,annual', 'required', 'date_format:Y-m-d', 'after:starts_at'],
             'reason' => ['required', 'string', 'max:255'],
         ]);
-        $access->grant($request->user(), $user,
-            CarbonImmutable::parse($data['starts_at'], config()->string('app.timezone')),
-            CarbonImmutable::parse($data['ends_at'], config()->string('app.timezone')),
-            $data['reason']);
+        $start = CarbonImmutable::parse($data['starts_at'], config()->string('app.timezone'));
+        $plan = isset($data['plan']) ? config('catalog_plans.'.$data['plan']) : null;
+        $end = $plan === null
+            ? CarbonImmutable::parse($data['ends_at'], config()->string('app.timezone'))
+            : ($plan['days'] === null ? $start->addYearNoOverflow() : $start->addDays($plan['days']));
+        $reason = $plan === null ? $data['reason'] : $plan['name'].' — '.$data['reason'];
+        $access->grant($request->user(), $user, $start, $end, $reason);
 
         return to_route('admin.access.index', ['email' => $user->email])->with('status', 'Acesso concedido.');
     }

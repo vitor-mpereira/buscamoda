@@ -5,12 +5,30 @@ namespace Tests\Integration;
 use App\Models\User;
 use App\Modules\Identity\Actions\CatalogAccess;
 use App\Modules\Identity\Actions\ManageCatalogAccess;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class CatalogAccessTest extends PostgresTestCase
 {
+    public function test_plan_periods_are_calculated_on_the_server(): void
+    {
+        $this->signInSubscriber();
+        $member = User::where('email', 'fixture-member@example.test')->sole();
+        $admin = User::where('email', 'fixture-admin@example.test')->sole();
+        $this->actingAs($admin);
+        foreach (['30-days' => '2028-03-30', '90-days' => '2028-05-29', 'annual' => '2029-02-28'] as $plan => $expected) {
+            $this->post('/admin/access/'.$member->id, [
+                'plan' => $plan, 'starts_at' => '2028-02-29', 'ends_at' => '2099-01-01', 'reason' => 'Pagamento de teste',
+            ])->assertRedirect();
+            $end = DB::table('catalog_access_grants')->orderByDesc('id')->value('ends_at');
+            $this->assertSame($expected, CarbonImmutable::parse($end)->toDateString());
+        }
+        $this->postJson('/admin/access/'.$member->id, ['plan' => 'inexistente', 'starts_at' => '2028-02-29', 'reason' => 'Teste'])
+            ->assertUnprocessable();
+    }
+
     public function test_admin_can_grant_access_and_revocation_blocks_the_same_session(): void
     {
         $this->withoutVite();

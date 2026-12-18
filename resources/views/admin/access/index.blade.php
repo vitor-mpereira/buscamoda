@@ -16,8 +16,15 @@
             <form method="post" action="{{ route('admin.access.store', $member) }}" class="fields">
                 @csrf
                 <label>Início <input type="date" name="starts_at" required></label>
-                <label>Término exclusivo <input type="date" name="ends_at" required></label>
-                <label>Motivo <input name="reason" maxlength="255" required></label>
+                <label>Plano
+                    <select name="plan" required>
+                        @foreach (config('catalog_plans') as $key => $plan)
+                            <option value="{{ $key }}">{{ $plan['name'] }} — R$ {{ number_format($plan['price_cents'] / 100, 2, ',', '.') }}{{ isset($plan['mentoring_minutes']) ? ' + mentoria individual de '.$plan['mentoring_minutes'].' min' : '' }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <p>Vencimento calculado a partir da data inicial. O anual termina na mesma data do ano seguinte, com ajuste para 28/02 em anos sem 29/02. Confirme o pagamento antes de liberar.</p>
+                <label>Motivo <input name="reason" maxlength="230" required></label>
                 <button type="submit">Conceder acesso</button>
             </form>
             @foreach ($grants->get($member->id, collect()) as $grant)

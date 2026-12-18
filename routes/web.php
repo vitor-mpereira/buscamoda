@@ -17,7 +17,7 @@ use App\Modules\Search\Http\VisualSearchController;
 use App\Modules\Supplier\Http\SupplierController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Foundation', ['appName' => config('app.name')]);
+Route::inertia('/', 'Foundation', ['appName' => config('app.name'), 'plans' => config('catalog_plans')]);
 Route::get('/entrar', [MemberAccountController::class, 'login'])->middleware('guest')->name('member.login');
 Route::post('/entrar', [MemberAccountController::class, 'authenticate'])->middleware(['guest', 'throttle:6,1'])->name('member.login.store');
 Route::get('/cadastro', [MemberAccountController::class, 'register'])->middleware('guest')->name('member.register');
