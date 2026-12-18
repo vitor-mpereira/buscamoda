@@ -8,14 +8,17 @@
     @vite('resources/css/admin.css')
 </head>
 <body>
-    <header class="admin-header"><a href="/">BuscaModa</a>
+    <header class="admin-header"><a href="{{ auth()->check() ? route('search.results') : url('/') }}">BuscaModa</a>
         @auth
+            @can('access-admin')
+                <a href="{{ route('admin.home') }}">Painel administrativo</a>
+            @endcan
             <form method="post" action="{{ route('member.logout') }}">@csrf<button>Sair</button></form>
         @endauth
     </header>
     <main>
         @if (session('status'))
-            <p role="status">{{ session('status') }}</p>
+            <p class="notice" role="status">{{ session('status') }}</p>
         @endif
         @if ($errors->any())
             <ul role="alert">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>

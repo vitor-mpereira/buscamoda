@@ -27,6 +27,9 @@ class CatalogAccessTest extends PostgresTestCase
         $response = $this->actingAs($member)->get('/busca')->assertOk();
         $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
         $this->getJson('/api/v1/search')->assertOk();
+        $this->post('/sair')->assertRedirectToRoute('member.login');
+        $this->post('/entrar', ['email' => $member->email, 'password' => 'senha-ficticia-de-teste'])
+            ->assertRedirectToRoute('search.results');
         $this->actingAs($admin)->delete('/admin/access/'.$grant->id)->assertRedirect();
         $this->actingAs($member)->get('/busca')->assertRedirectToRoute('member.account');
         $this->getJson('/api/v1/search')->assertForbidden();

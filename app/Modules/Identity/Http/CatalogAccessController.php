@@ -39,13 +39,13 @@ final class CatalogAccessController
             CarbonImmutable::parse($data['ends_at'], config()->string('app.timezone')),
             $data['reason']);
 
-        return back()->with('status', 'Acesso concedido.');
+        return to_route('admin.access.index', ['email' => $user->email])->with('status', 'Acesso concedido.');
     }
 
     public function destroy(Request $request, int $grant, ManageCatalogAccess $access): RedirectResponse
     {
         $access->revoke($request->user(), $grant);
 
-        return back()->with('status', 'Concessão revogada.');
+        return to_route('admin.access.index')->with('status', 'Concessão revogada.');
     }
 }

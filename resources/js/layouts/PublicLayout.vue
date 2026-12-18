@@ -3,7 +3,7 @@ import AppHeader from '../components/public/AppHeader.vue'
 import CategoryNav from '../components/public/CategoryNav.vue'
 
 const navigation = [
-  { label: 'Todas as peças', href: '/' },
+  { label: 'Todas as peças', href: '/busca' },
   { label: 'Blusas' },
   { label: 'Vestidos' },
   { label: 'Conjuntos' },

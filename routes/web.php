@@ -76,7 +76,7 @@ Route::prefix('admin')->name('admin.')->middleware('cache.headers:private;no_sto
     Route::post('logout', [AdminSessionController::class, 'destroy'])->middleware('auth')->name('logout');
 
     Route::middleware(['auth', 'can:access-admin'])->group(function () use ($offerRoutes, $importRoutes): void {
-        Route::redirect('/', '/admin/suppliers');
+        Route::view('/', 'admin.overview')->name('home');
         Route::get('metrics', MetricsController::class)->name('metrics.index');
         Route::get('access', [CatalogAccessController::class, 'index'])->name('access.index');
         Route::post('access/{user}', [CatalogAccessController::class, 'store'])->name('access.store');
