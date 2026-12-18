@@ -29,6 +29,8 @@ Você atuará como engenheiro de software full stack e colaborará incrementalme
 
 ## 1. Visão, problema e proposta de valor
 
+Nome público atual: **Vanilla Fornecedores**, com assinatura “Curadoria de moda para lojistas, por Vanilla Store”. Consulte a [direção de identidade](identidade-vanilla.md). BuscaModa permanece como referência histórica da base técnica.
+
 > Direção atual do produto: catálogo de fornecedores com acesso pago para lojistas, mantido exclusivamente pela administradora, com fotos próprias. A nova sequência EP10–EP14 e as decisões propostas estão no [plano de catálogo por assinatura](plano-catalogo-assinantes.md). Os trechos abaixo sobre busca pública, conta opcional e monetização futura descrevem a proposta anterior e serão adequados nas entregas correspondentes.
 
 O produto é um buscador e comparador de ofertas de moda no atacado, não um marketplace transacional. Seu diferencial é ajudar uma lojista que já conhece ou possui uma peça a localizar modelos iguais ou visualmente parecidos em diferentes fornecedores, comparar condições comerciais e iniciar contato direto.

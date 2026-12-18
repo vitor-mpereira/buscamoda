@@ -3,13 +3,14 @@
 @source "../views";
 
 :root {
-  --color-primary: #8d3449;
-  --color-primary-hover: #70283b;
-  --color-bg: #faf8f7;
+  --color-primary: #342723;
+  --color-primary-hover: #211916;
+  --color-bg: #fffaf7;
+  --color-brand-soft: #ffdcd3;
   --color-surface: #fff;
   --color-text: #212121;
   --color-muted: #646464;
-  --color-border: #e4e1e0;
+  --color-border: #ead8d0;
   --color-success: #166534;
   --color-warning: #92400e;
   --color-error: #b91c1c;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import brand from './brand.svg'
+import brand from './vanilla-store.webp'
 import SearchBar from './SearchBar.vue'
 import { usePage } from '@inertiajs/vue3'
 import { ref } from 'vue'
@@ -33,7 +33,8 @@ defineEmits<{ openImageSearch: [] }>()
   <header class="app-header">
     <div class="app-header__inner">
       <a class="app-header__brand" href="/busca">
-        <img :src="brand" width="254" height="52" alt="BuscaModa Atacado">
+        <img :src="brand" width="480" height="360" alt="Vanilla Store">
+        <span>Fornecedores</span>
       </a>
       <div class="app-header__search"><SearchBar @open-image-search="$emit('openImageSearch')" /></div>
       <nav class="app-header__account" aria-label="Conta e administração">
@@ -72,8 +73,12 @@ defineEmits<{ openImageSearch: [] }>()
 }
 
 .app-header__brand img {
-  block-size: auto;
+  inline-size: 180px;
+  block-size: 70px;
+  object-fit: cover;
 }
+.app-header__brand { display: grid; justify-items: center; background: var(--color-brand-soft); padding-bottom: 10px; }
+.app-header__brand span { font-size: .65rem; text-transform: uppercase; letter-spacing: .2em; }
 
 .app-header__search { min-inline-size: 0; }
 .app-header__account { display: flex; flex-wrap: wrap; gap: var(--space-2); }

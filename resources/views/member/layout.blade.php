@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>@yield('title') · BuscaModa</title>
+    <title>@yield('title') · Vanilla Fornecedores</title>
     @vite('resources/css/admin.css')
 </head>
 <body>
-    <header class="admin-header"><a href="{{ auth()->check() ? route('search.results') : url('/') }}">BuscaModa</a>
+    <header class="admin-header"><a href="{{ auth()->check() ? route('search.results') : url('/') }}">Vanilla Fornecedores</a>
         @auth
             @can('access-admin')
                 <a href="{{ route('admin.home') }}">Painel administrativo</a>

@@ -1,7 +1,7 @@
 @extends('member.layout')
 @section('title', 'Minha conta')
 @section('content')
-    <div class="section-header"><div><h1>Minha conta</h1><p class="page-description">Confira seus dados e acompanhe seu acesso ao BuscaModa.</p></div></div>
+    <div class="section-header"><div><h1>Minha conta</h1><p class="page-description">Confira seus dados e acompanhe seu acesso ao Vanilla Fornecedores.</p></div></div>
     <div class="account-grid">
         <section class="panel" aria-labelledby="profile-title">
             <h2 id="profile-title">Seus dados</h2>

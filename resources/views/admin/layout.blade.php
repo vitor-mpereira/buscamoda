@@ -4,13 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>@yield('title') · BuscaModa Atacado</title>
+    <title>@yield('title') · Vanilla Fornecedores</title>
     @vite('resources/css/admin.css')
     @stack('scripts')
 </head>
 <body>
     <header class="admin-header">
-        <a href="{{ route(auth()->check() ? 'admin.home' : 'admin.login') }}">BuscaModa · Administração</a>
+        <a href="{{ route(auth()->check() ? 'admin.home' : 'admin.login') }}">Vanilla Fornecedores · Administração</a>
         @auth
             @can('access-admin')
                 <nav class="admin-nav" aria-label="Administração">

@@ -14,7 +14,7 @@ class FoundationTest extends TestCase
             ->assertSee('name="csrf-token"', false)
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('Foundation')
-                ->where('appName', 'BuscaModa Atacado')
+                ->where('appName', config('app.name'))
             );
     }
 
