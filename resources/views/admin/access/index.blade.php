@@ -3,13 +3,11 @@
 
 @section('content')
     <h1>Acesso dos lojistas</h1>
-    <form method="get">
+    <form method="get" action="{{ route('admin.access.index') }}" class="filters">
         <label>E-mail do lojista <input type="email" name="email" value="{{ $email }}"></label>
         <button type="submit">Buscar</button>
+        <a href="{{ route('admin.access.index') }}">Limpar busca</a>
     </form>
-    @if (session('status'))
-        <p role="status">{{ session('status') }}</p>
-    @endif
     @forelse ($members as $member)
         <section class="panel">
             <h2>{{ $member->name }}</h2>

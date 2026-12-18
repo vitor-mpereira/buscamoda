@@ -33,7 +33,7 @@ class AdminSessionController
 
         $request->session()->regenerate();
 
-        return to_route('admin.suppliers.index');
+        return to_route('admin.home');
     }
 
     public function destroy(Request $request): RedirectResponse

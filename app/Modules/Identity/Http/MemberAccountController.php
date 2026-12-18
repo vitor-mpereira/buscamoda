@@ -4,10 +4,12 @@ namespace App\Modules\Identity\Http;
 
 use App\Models\User;
 use App\Modules\Identity\Actions\CatalogAccess;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 final class MemberAccountController
@@ -42,7 +44,7 @@ final class MemberAccountController
         return to_route('member.account');
     }
 
-    public function authenticate(Request $request): RedirectResponse
+    public function authenticate(Request $request, CatalogAccess $access): RedirectResponse
     {
         $data = $request->validate([
             'email' => ['required', 'email', 'max:255'],
@@ -55,12 +57,22 @@ final class MemberAccountController
         }
         $request->session()->regenerate();
 
-        return to_route('member.account');
+        if ($request->user()->isAdministrator()) {
+            return to_route('admin.home');
+        }
+
+        return to_route($access->allows($request->user()) ? 'search.results' : 'member.account');
     }
 
     public function show(Request $request, CatalogAccess $access): View
     {
-        return view('member.account', ['allowed' => $access->allows($request->user())]);
+        $expiresAt = DB::table('catalog_access_grants')->where('user_id', $request->user()->getKey())
+            ->whereNull('revoked_at')->where('starts_at', '<=', now())->where('ends_at', '>', now())->max('ends_at');
+
+        return view('member.account', [
+            'allowed' => $access->allows($request->user()),
+            'expiresAt' => $expiresAt === null ? null : CarbonImmutable::parse($expiresAt)->timezone(config()->string('app.timezone')),
+        ]);
     }
 
     public function logout(Request $request): RedirectResponse

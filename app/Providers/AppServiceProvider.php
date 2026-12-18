@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -32,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Inertia::share('isAdmin', fn (): bool => auth()->user()?->isAdministrator() ?? false);
         Gate::define('access-admin', fn (User $user): bool => $user->isAdministrator());
         Gate::define('access-catalog', fn (User $user): bool => app(CatalogAccess::class)->allows($user));
         Gate::policy(Offer::class, OfferPolicy::class);

@@ -71,7 +71,7 @@ class AdminOfferTest extends PostgresTestCase
         Storage::fake('local');
 
         $credentials = ['email' => $admin->email, 'password' => $password];
-        $this->post('/admin/login', $credentials)->assertRedirectToRoute('admin.suppliers.index');
+        $this->post('/admin/login', $credentials)->assertRedirectToRoute('admin.home');
         $this->postJson(self::API, [
             'supplier_id' => $this->supplier()->id,
             'category_id' => Category::factory()->create()->id,
@@ -96,7 +96,7 @@ class AdminOfferTest extends PostgresTestCase
 
         $report = DB::table('feedback')->where('offer_id', $offer->id)->sole();
         $this->post('/sair')->assertRedirectToRoute('member.login');
-        $this->post('/admin/login', $credentials)->assertRedirectToRoute('admin.suppliers.index');
+        $this->post('/admin/login', $credentials)->assertRedirectToRoute('admin.home');
         $this->get('/admin/reports')->assertOk()->assertSee('Camisa de linho');
         $this->patch('/admin/reports/'.$report->id, ['status' => 'reviewed'])->assertRedirect('/admin/reports');
         $this->assertDatabaseHas('audit_logs', ['entity_id' => $report->id, 'action' => 'offer_report.moderated']);

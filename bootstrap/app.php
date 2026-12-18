@@ -28,7 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [RequireCatalogAccess::class, InertiaMiddleware::class]);
         $middleware->prependToPriorityList(SubstituteBindings::class, RequireCatalogAccess::class);
         $middleware->redirectGuestsTo(fn (Request $request) => route($request->is('admin', 'admin/*') ? 'admin.login' : 'member.login'));
-        $middleware->redirectUsersTo(fn () => route(auth()->user()?->isAdministrator() ? 'admin.suppliers.index' : 'member.account'));
+        $middleware->redirectUsersTo(fn () => route(auth()->user()?->isAdministrator() ? 'admin.home' : 'member.account'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontFlash(['authorization_reference']);

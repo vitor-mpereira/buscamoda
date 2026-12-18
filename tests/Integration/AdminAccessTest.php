@@ -33,7 +33,7 @@ class AdminAccessTest extends PostgresTestCase
         $this->assertGuest();
 
         $this->post('/admin/login', ['email' => 'ADMIN@EXAMPLE.TEST', 'password' => $password])
-            ->assertRedirectToRoute('admin.suppliers.index');
+            ->assertRedirectToRoute('admin.home');
         $this->assertAuthenticatedAs($admin);
         $response = $this->get('/admin/suppliers')->assertOk()->assertSee('Novo fornecedor');
         $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
