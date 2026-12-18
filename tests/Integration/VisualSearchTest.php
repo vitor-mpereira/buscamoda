@@ -24,6 +24,7 @@ class VisualSearchTest extends PostgresTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->signInSubscriber();
         Storage::fake('visual_queries');
         Bus::fake([ProcessVisualSearch::class]);
     }

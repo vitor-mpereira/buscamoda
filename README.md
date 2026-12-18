@@ -4,6 +4,10 @@ Buscador de moda feminina no atacado para lojistas que precisam repor peças. A 
 
 ## Estado do projeto
 
+A direção atual é um catálogo de fornecedores por assinatura para lojistas, mantido pela administradora com fotos próprias. O planejamento da adaptação está nos [EP10–EP14](docs/plano-catalogo-assinantes.md). O acesso é concedido manualmente pela administração. A cobrança automatizada está planejada.
+
+Para testar localmente, aplique as migrations e crie uma conta em `/cadastro`. Confirme o e-mail pelo link enviado pelo transporte configurado (o padrão `MAIL_MAILER=log` grava no log local). No painel administrativo, abra **Acesso dos lojistas**, localize o e-mail e conceda um período. O lojista pode acompanhar a situação em `/conta`. A consulta do catálogo exige e-mail confirmado e concessão vigente. A administradora acessa pelo papel admin.
+
 O ambiente local reúne Nginx, PHP 8.4 FPM, Laravel 13, PostgreSQL 17 com pgvector e Redis. A interface pública usa Inertia 3, Vue 3, TypeScript, Vite e Tailwind CSS. A validação comercial está pendente.
 
 ## Documentação

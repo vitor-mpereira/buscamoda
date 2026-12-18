@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\User;
 use App\Modules\Catalog\Models\Offer;
 use App\Modules\Catalog\Policies\OfferPolicy;
+use App\Modules\Identity\Actions\CatalogAccess;
 use App\Modules\Search\Application\EmbeddingProvider;
 use App\Modules\Search\Infrastructure\HttpEmbeddingProvider;
 use App\Modules\Supplier\Models\Supplier;
@@ -32,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('access-admin', fn (User $user): bool => $user->isAdministrator());
+        Gate::define('access-catalog', fn (User $user): bool => app(CatalogAccess::class)->allows($user));
         Gate::policy(Offer::class, OfferPolicy::class);
         Gate::policy(Supplier::class, SupplierPolicy::class);
 

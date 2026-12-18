@@ -80,6 +80,46 @@ services:
       retries: 12
       start_period: 10s
 
+  visual-worker:
+    profiles: [vision]
+    build: ./infra/php
+    command: php artisan queue:work redis --queue=vision-search,vision-index --timeout=20
+    restart: unless-stopped
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no .env}
+      DB_HOST: postgres
+      DB_USERNAME: buscamoda
+      DB_DATABASE: buscamoda
+      REDIS_HOST: redis
+      VISION_INTERNAL_TOKEN: ${VISION_INTERNAL_TOKEN:-}
+    volumes:
+      - ./:/var/www/html
+      - storage:/var/www/html/storage/app
+    depends_on:
+      vision:
+        condition: service_healthy
+      app:
+        condition: service_healthy
+
+  scheduler:
+    profiles: [vision]
+    build: ./infra/php
+    command: php artisan schedule:work
+    restart: unless-stopped
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no .env}
+      DB_HOST: postgres
+      DB_USERNAME: buscamoda
+      DB_DATABASE: buscamoda
+      REDIS_HOST: redis
+      VISION_INTERNAL_TOKEN: ${VISION_INTERNAL_TOKEN:-}
+    volumes:
+      - ./:/var/www/html
+      - storage:/var/www/html/storage/app
+    depends_on:
+      app:
+        condition: service_healthy
+
 volumes:
   database:
   redis-data:
