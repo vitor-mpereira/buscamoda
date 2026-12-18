@@ -35,4 +35,20 @@
             @endif
         </section>
     </div>
+    @unless (auth()->user()->isAdministrator())
+        <section class="panel">
+            <h2>Planos de acesso</h2>
+            <p>Todos os planos incluem o catálogo e as buscas por descrição e foto. O anual inclui uma sessão individual de mentoria.</p>
+            <div class="admin-module-grid">
+                @foreach (config('catalog_plans') as $plan)
+                    <div><h3>{{ $plan['name'] }}</h3><p>R$ {{ number_format($plan['price_cents'] / 100, 2, ',', '.') }} pelo período</p>
+                        @isset($plan['mentoring_minutes'])
+                            <p>Inclui uma sessão individual de {{ $plan['mentoring_minutes'] }} minutos, focada em peças e fornecedores. Agendamento conforme disponibilidade, combinado com a administração.</p>
+                        @endisset
+                    </div>
+                @endforeach
+            </div>
+            <p>Pagamento e renovação confirmados pela administração. A liberação é manual e o acesso termina na data informada na sua conta.</p>
+        </section>
+    @endunless
 @endsection
